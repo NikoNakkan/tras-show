@@ -1,10 +1,10 @@
-// Broadcast scares through one database path (each game has its own channel).
+// Broadcast soundboard cues through one database path.
 import { onValue, push, ref, serverTimestamp, set, type Database } from "firebase/database";
-import type { HuntEvent, Unsubscribe } from "./types";
+import type { ShowEvent, Unsubscribe } from "./types";
 
 export interface EventChannel {
-  onEvent(cb: (event: HuntEvent) => void): Unsubscribe;
-  sendEvent(event: Omit<HuntEvent, "id" | "at">): Promise<void>;
+  onEvent(cb: (event: ShowEvent) => void): Unsubscribe;
+  sendEvent(event: Omit<ShowEvent, "id" | "at">): Promise<void>;
 }
 
 export function eventChannel(db: Database, path: string): EventChannel {
@@ -13,7 +13,7 @@ export function eventChannel(db: Database, path: string): EventChannel {
       // The first value is whatever was sent before this page opened: skip it.
       let primed = false;
       return onValue(ref(db, path), (snap) => {
-        const event = snap.val() as HuntEvent | null;
+        const event = snap.val() as ShowEvent | null;
         if (primed && event) cb(event);
         primed = true;
       });

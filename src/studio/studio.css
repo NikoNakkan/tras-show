@@ -1,0 +1,127 @@
+/* ΤΡΑΣ ΣΟΟΥ studio screen: built for a TV/laptop in landscape, still sane on a phone. */
+:root {
+  --bg: #1a0628;
+  --bg-2: #3b0a52;
+  --pink: #ff2d95;
+  --blue: #19c3ff;
+  --gold: #ffd23f;
+  --red: #ff2a2a;
+  --ink: #fff7fb;
+  --panel: rgba(16, 4, 28, 0.72);
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.18) 52%);
+  font-family: "Noto Sans Display", "Arial Black", sans-serif;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+[hidden] { display: none !important; }
+
+body.studio {
+  min-height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, var(--bg-2) 0%, var(--bg) 62%, #090211 100%);
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+}
+
+/* Turning spotlight rays behind everything. */
+.rays {
+  position: fixed;
+  inset: -50%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 45, 149, 0.16) 0 6deg, transparent 6deg 18deg, rgba(25, 195, 255, 0.12) 18deg 24deg, transparent 24deg 36deg);
+  animation: spin 60s linear infinite;
+  pointer-events: none;
+  mask-image: radial-gradient(circle, #000 0%, transparent 60%);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Corner bugs. */
+.bugs { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 1.6vh 2vw; }
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.35em 0.9em;
+  font-weight: 900;
+  font-size: clamp(0.9rem, 1.8vw, 1.6rem);
+  letter-spacing: 0.08em;
+  background: var(--red);
+  border-radius: 6px;
+  box-shadow: 0 0 18px rgba(255, 42, 42, 0.6);
+}
+.live .dot { width: 0.6em; height: 0.6em; border-radius: 50%; background: #fff; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.15; } }
+.channel {
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(1.4rem, 3vw, 2.8rem);
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #fff 0%, #ffe8a3 40%, #d99b00 55%, #fff1b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #7a1050) drop-shadow(0 0 12px rgba(255, 210, 63, 0.5));
+}
+.channel span { font-size: 0.55em; margin-left: 0.15em; vertical-align: super; }
+
+/* Lower-third scoreboard. */
+.scoreboard { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 1.2vw; padding: 0 2vw 1.2vh; }
+.team {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1vw;
+  padding: 0.6vh 1.6vw;
+  border-radius: 14px;
+  background: var(--glass), var(--team-color);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 10px 30px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+.team.t0 { --team-color: linear-gradient(90deg, #0b5ed7, var(--blue)); }
+.team.t1 { --team-color: linear-gradient(90deg, var(--pink), #b5006b); }
+.team .name { font-weight: 900; font-size: clamp(1rem, 2.6vw, 2.4rem); text-transform: uppercase; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team .score { font-weight: 900; font-size: clamp(1.8rem, 5vw, 4.6rem); line-height: 1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.team.on-turn { transform: translateY(-6px); box-shadow: 0 0 0 4px var(--gold), 0 0 40px rgba(255, 210, 63, 0.7); }
+.team.bump { animation: bump 0.6s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes bump { 40% { transform: scale(1.08); } }
+.vs { align-self: center; font-weight: 900; font-style: italic; font-size: clamp(1rem, 2.4vw, 2.2rem); color: var(--gold); text-shadow: 0 0 14px rgba(255, 210, 63, 0.8); }
+.points-pop { position: absolute; top: -0.6em; left: 50%; font-weight: 900; font-size: clamp(2rem, 4vw, 3.6rem); color: var(--gold); text-shadow: 0 3px 0 #000; animation: pop 1.4s ease-out forwards; pointer-events: none; }
+.points-pop.minus { color: #ff8a8a; }
+@keyframes pop { from { transform: translate(-50%, 20px) scale(0.6); opacity: 0; } 20% { opacity: 1; transform: translate(-50%, -10px) scale(1.15); } to { transform: translate(-50%, -70px) scale(1); opacity: 0; } }
+
+/* Ticker. */
+.ticker { position: relative; z-index: 2; display: flex; align-items: stretch; height: clamp(34px, 5.5vh, 60px); background: var(--gold); color: #1a0628; font-weight: 800; font-size: clamp(1rem, 2.2vw, 1.9rem); overflow: hidden; }
+.ticker-tag { display: grid; place-items: center; padding: 0 1.4vw; background: var(--red); color: #fff; font-weight: 900; font-style: italic; letter-spacing: 0.06em; z-index: 1; }
+.ticker-track { flex: 1; overflow: hidden; display: flex; align-items: center; }
+.ticker-text { white-space: nowrap; padding-left: 100%; animation: scroll 40s linear infinite; }
+@keyframes scroll { to { transform: translateX(-100%); } }
+
+/* Countdown. */
+.timer {
+  position: fixed;
+  right: 2vw;
+  top: 12vh;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: clamp(70px, 9vw, 140px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0%, var(--gold) 35%, #c77d00 100%);
+  color: #1a0628;
+  font-weight: 900;
+  font-size: clamp(2rem, 4.5vw, 4.2rem);
+  box-shadow: 0 0 0 5px #fff, 0 0 40px rgba(255, 210, 63, 0.8);
+}
+.timer.urgent { background: radial-gradient(circle at 35% 30%, #fff 0%, var(--red) 40%, #8a0000 100%); color: #fff; animation: bump 0.5s infinite; }
+
+/* ΕΚΤΑΚΤΟ banner. */
+.banner { position: fixed; left: 0; right: 0; top: 40vh; z-index: 5; display: flex; align-items: center; gap: 2vw; padding: 2.2vh 3vw; background: linear-gradient(90deg, #b30000, var(--red) 40%, #b30000); box-shadow: 0 0 0 4px #fff, 0 20px 60px rgba(0, 0, 0, 0.6); font-weight: 900; font-size: clamp(1.4rem, 4vw, 3.6rem); }
+.banner b { padding: 0.1em 0.5em; background: #fff; color: var(--red); font-style: italic; }
+.banner.in { animation: swoosh 0.5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes swoosh { from { transform: translateX(-110%) skewX(-12deg); } }
+
+/* One click to unlock sound on the TV/laptop. */
+.sound-gate { position: fixed; inset: 0; z-index: 10; border: 0; font: inherit; font-weight: 900; font-size: clamp(1.4rem, 3.4vw, 3rem); color: #fff; background: rgba(10, 2, 18, 0.88); cursor: pointer; }

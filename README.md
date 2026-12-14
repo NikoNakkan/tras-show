@@ -1,49 +1,42 @@
-# Το σπίτι της γριάς: Halloween QR hunt
+# «ΤΡΑΣ ΣΟΟΥ»
 
-A personal party game for friends. Players scan 5 hidden QR codes with their phone camera. Progress is shared by everyone, and the admin page broadcasts scares to every phone.
+A Greek trash-TV team quiz for a party (~15 minutes). One shared **studio screen** (TV or
+laptop) shows the show; the host runs everything from the **Ρεζί** on a phone and taps
+the points. Players need nothing: they shout their answers.
 
-## Run locally
+- Studio screen: https://nikonakkan.github.io/tras-show/ (click once to turn on sound)
+- Ρεζί (host): https://nikonakkan.github.io/tras-show/rezi.html (PIN; the hash is in `src/config.ts`)
+
+## Run of show
+
+| Segment | Questions | Points (host taps them) |
+|---|---|---|
+| Συμπλήρωσε τη φράση | 6 (start of a famous line → optional 4 endings → reveal) | 2 per correct |
+| Μονομαχία 1 | 3 (one player per team, first correct shout) | +5 to the winner |
+| Πολλαπλή επιλογή | 6 | 2 per correct |
+| Μονομαχία 2 | 3 | +5 to the winner |
+| Βάλε στη σειρά | 5 (four shows, oldest → newest) | 1 per position, +2 perfect |
+| Τελικό σκορ | winner, confetti | |
+
+Teams alternate; "↔ Κλέψιμο" passes a question to the other team. «🎬 Ξεκίνα» in the Ρεζί
+draws a fresh set of questions and resets the scores.
+
+## Content
+
+- Question banks: `src/show/bank/` (`finish.ts`, `choice.ts`, `order.ts`).
+- Research with sources and confidence: `research/` (made with web research; only
+  high-confidence multiple-choice questions are used, and lines that insult named people,
+  are disputed, or are about someone's looks were left out).
+- `choice.ts` is generated from `research/multiple-choice.md`.
+
+## Develop
 
 ```bash
 npm install
 npm run dev
-```
-
-- Player: http://localhost:5199/?c=gria-k7q2 (the start code)
-- Admin: http://localhost:5199/grimoire.html (PIN-protected; the hash is in `src/config.ts`)
-
-Live: https://nikonakkan.github.io/halloween-hunt/ (deployed by GitHub Actions on every push to `main`).
-Set `FIREBASE_CONFIG` to null in `src/config.ts` to sync only between tabs of one browser.
-
-## Edit
-
-- Story text and QR codes: `src/content.ts`
-- Firebase config and admin PIN: `src/config.ts`
-- Sounds: `public/sounds/` (CC0, see `CREDITS.md`). To change one, replace the file and keep the name. Switch to `scream-alt.ogg` by renaming it to `scream.ogg`.
-
-## GRANDDAUGHTER quiz
-
-A live Halloween quiz at `/granddaughter/` (password **GRANDDAUGHTER**, or **ΕΓΓΟΝΗ**, which the hunt reveals at the end; the old `/nephew/` link redirects). Everyone votes as one team, and
-the majority answer is the team's pick. Wrong picks trigger a jumpscare.
-
-- Players: https://nikonakkan.github.io/halloween-hunt/granddaughter/
-- Admin: https://nikonakkan.github.io/halloween-hunt/granddaughter/crypt.html (same PIN as the hunt)
-- Questions: `src/quiz/questions.ts` (the first answer is the correct one; the game shuffles them)
-- Keep the admin page open during a game, because it triggers the reveal when time runs out.
-
-## Check
-
-```bash
 npm run check
 ```
 
-## Cursed tape video (dev tool, not deployed)
-
-`tape/` renders a 9-second analog-horror clip (VHS effects over public-domain
-*The Skeleton Dance* footage from Wikimedia Commons, ending on grandma's face).
-
-1. Put the 480p 16mm print from Commons in `tape/footage/skeleton-dance-16mm-480p.webm`.
-2. Run `node node_modules/vite/bin/vite.js --config tape/vite.config.ts` and open http://localhost:5198.
-3. In the console, run `await tape.render()`. The result goes to `tape/out/cursed-tape.webm`.
-
-Shots, timings and texts are in `tape/src/timeline.ts`.
+Live state lives in Firebase Realtime Database under `/show` (rules: `database.rules.json`;
+publish them in the Firebase console). The sounds are synthesized, so there are no audio files.
+The Halloween hunt that used to live here is in git history.

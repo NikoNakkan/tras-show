@@ -7,10 +7,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: resolve(import.meta.dirname, "index.html"),
-        admin: resolve(import.meta.dirname, "grimoire.html"),
-        quiz: resolve(import.meta.dirname, "granddaughter/index.html"),
-        quizAdmin: resolve(import.meta.dirname, "granddaughter/crypt.html"),
+        studio: resolve(import.meta.dirname, "index.html"),
+        rezi: resolve(import.meta.dirname, "rezi.html"),
       },
     },
   },

@@ -1,0 +1,66 @@
+/* Ρεζί: dark control-room panel, big thumb-sized buttons. */
+:root {
+  --bg: #12051d;
+  --panel: #22102f;
+  --line: rgba(255, 255, 255, 0.14);
+  --ink: #fff7fb;
+  --muted: #b9a7c6;
+  --pink: #ff2d95;
+  --blue: #19c3ff;
+  --gold: #ffd23f;
+  --green: #2ee87a;
+  font-family: "Noto Sans Display", system-ui, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body.rezi { margin: 0; min-height: 100dvh; background: var(--bg); }
+button, input { font: inherit; color: var(--ink); }
+button { cursor: pointer; border: 0; border-radius: 12px; padding: 12px 14px; background: #3a1d4f; font-weight: 800; }
+button:disabled { opacity: 0.35; cursor: default; }
+button:active:not(:disabled) { transform: scale(0.97); }
+input { min-width: 0; flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: #0d0415; }
+
+.pin { min-height: 100dvh; display: grid; place-content: center; gap: 12px; padding: 16px; text-align: center; }
+.error { color: #ff8a8a; margin: 0; }
+
+.panel { max-width: 640px; margin: 0 auto; padding: 12px 16px 40px; display: grid; gap: 14px; }
+.panel section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+.panel h2 { margin: 0; font-size: 1.1rem; color: var(--muted); }
+.head { display: flex; justify-content: space-between; align-items: center; }
+.head h1 { margin: 0; font-size: 1.5rem; }
+.head small { font-size: 0.8rem; color: var(--pink); margin-left: 6px; }
+.studio-link { color: var(--blue); font-weight: 800; text-decoration: none; }
+.hint { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.row { display: flex; gap: 8px; }
+.row.wrap { flex-wrap: wrap; }
+
+/* On air. */
+.where { margin: 0; font-weight: 800; color: var(--gold); }
+.cue { display: grid; gap: 4px; }
+.cue p { margin: 0; }
+.cue .big { font-size: 1.15rem; font-weight: 800; }
+.cue .turn { color: var(--muted); }
+.cue .turn b { color: var(--ink); }
+.cue .answer { padding: 8px 10px; border-radius: 10px; background: rgba(46, 232, 122, 0.14); border: 1px solid rgba(46, 232, 122, 0.5); font-weight: 800; }
+.cue .answer i { color: var(--muted); font-style: normal; }
+.cue .small { color: var(--muted); font-size: 0.9rem; }
+.controls { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.controls.small { grid-template-columns: repeat(3, 1fr); }
+.primary { padding: 18px; font-size: 1.25rem; background: linear-gradient(90deg, var(--pink), #b5006b); box-shadow: 0 0 20px rgba(255, 45, 149, 0.35); }
+.ghost { background: transparent; border: 1px solid var(--line); }
+
+/* Score pads. */
+.score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.team-pad { border-radius: 14px; padding: 10px; text-align: center; border: 2px solid transparent; }
+.team-pad.t0 { background: linear-gradient(180deg, rgba(25, 195, 255, 0.28), rgba(25, 195, 255, 0.08)); }
+.team-pad.t1 { background: linear-gradient(180deg, rgba(255, 45, 149, 0.28), rgba(255, 45, 149, 0.08)); }
+.team-pad.on-turn { border-color: var(--gold); }
+.pad-name { margin: 0; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pad-score { margin: 2px 0 8px; font-size: 2.6rem; font-weight: 900; line-height: 1; }
+.pad-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pad-buttons button { padding: 14px 6px; font-size: 1.2rem; background: rgba(0, 0, 0, 0.35); }
+
+/* Soundboard. */
+.board { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.board button { padding: 14px 8px; }

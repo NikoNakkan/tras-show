@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1a0628" />
+    <title>Ρεζί · ΤΡΑΣ ΣΟΟΥ</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:ital,wght@0,500;0,800;0,900;1,900&display=swap" rel="stylesheet" />
+  </head>
+  <body class="rezi">
+    <form id="pin-form" class="pin" hidden>
+      <h1>🎛️ Ρεζί</h1>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" />
+      <button type="submit">Μπες</button>
+      <p id="pin-error" class="error" hidden>Λάθος PIN</p>
+    </form>
+
+    <main id="panel" class="panel" hidden>
+      <header class="head">
+        <h1>🎛️ Ρεζί <small>ΤΡΑΣ ΣΟΟΥ</small></h1>
+        <a class="studio-link" href="./" target="_blank" rel="noopener">📺 Οθόνη</a>
+      </header>
+
+      <section class="on-air">
+        <p id="where" class="where"></p>
+        <div id="cue" class="cue"></div>
+        <div class="controls">
+          <button id="back" type="button" class="ghost">◀</button>
+          <button id="next" type="button" class="primary"></button>
+        </div>
+        <div class="controls small">
+          <button id="timer" type="button">⏱ 20″</button>
+          <button id="timer-stop" type="button">⏹</button>
+          <button id="steal" type="button">↔ Κλέψιμο</button>
+        </div>
+      </section>
+
+      <section class="scores">
+        <p id="points-hint" class="hint"></p>
+        <div class="score-grid">
+          <div class="team-pad t0" data-team="0"></div>
+          <div class="team-pad t1" data-team="1"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Ήχοι</h2>
+        <div id="board" class="board"></div>
+        <form id="banner-form" class="row">
+          <input id="banner-text" maxlength="60" placeholder="ΕΚΤΑΚΤΟ: …" />
+          <button type="submit">🚨 Στείλε</button>
+        </form>
+        <form id="ticker-form" class="row">
+          <input id="ticker-input" maxlength="200" placeholder="Δικό σου κείμενο για το ticker" />
+          <button type="submit">📰</button>
+          <button type="button" id="ticker-reset" class="ghost">↺</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Νέα εκπομπή</h2>
+        <form id="new-show" class="row wrap">
+          <input id="team-0" maxlength="20" placeholder="Ομάδα 1" />
+          <input id="team-1" maxlength="20" placeholder="Ομάδα 2" />
+          <button type="submit">🎬 Ξεκίνα</button>
+        </form>
+        <p class="hint">Ανακατεύει νέες ερωτήσεις και μηδενίζει το σκορ. Τα ονόματα αλλάζουν και στη μέση της εκπομπής.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/rezi/main.ts"></script>
+  </body>
+</html>

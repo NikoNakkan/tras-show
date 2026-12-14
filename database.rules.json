@@ -1,69 +1,27 @@
 {
   "rules": {
-    "found": {
+    "show": {
       ".read": true,
-      ".write": "!newData.exists()",
-      "$clue": {
-        ".write": "$clue.matches(/^(start|steel|blood|bonds|hidden)$/) && (!data.exists() || data.val() === newData.val())",
-        ".validate": "newData.isNumber() && newData.val() <= now"
-      }
-    },
-    "event": {
-      ".read": true,
-      ".write": true,
-      ".validate": "newData.hasChildren(['id', 'kind', 'at']) && newData.child('kind').val().matches(/^(scream|thunder|wail|radio|message|speak)$/)",
-      "id": {
-        ".validate": "newData.isString() && newData.val().length < 40"
-      },
-      "kind": {
-        ".validate": true
-      },
-      "at": {
-        ".validate": "newData.isNumber() && newData.val() <= now"
-      },
-      "name": {
-        ".validate": "newData.isString() && newData.val().length <= 24"
-      },
-      "text": {
-        ".validate": "newData.isString() && newData.val().length <= 120"
-      },
-      "audio": {
-        ".validate": "newData.isString() && newData.val().length <= 400000"
-      },
-      "sound": {
-        ".validate": "newData.isString() && newData.val().length <= 24"
-      },
-      "$other": {
-        ".validate": false
-      }
-    },
-    "names": {
-      ".read": true,
-      ".write": true,
-      ".validate": "newData.hasChildren() || !newData.exists()",
-      "$i": {
-        ".validate": "newData.isString() && newData.val().length <= 24"
-      }
-    },
-    "quiz": {
-      ".read": true,
-      "game": {
+      "state": {
         ".write": true,
-        ".validate": "newData.hasChildren(['id', 'questions', 'index', 'phase', 'deadline', 'seconds']) && newData.child('phase').val().matches(/^(lobby|question|reveal|end)$/)"
-      },
-      "votes": {
-        ".write": "!newData.exists()",
-        "$round": {
-          "$voter": {
-            ".write": "!data.exists() && root.child('quiz/game/phase').val() === 'question' && now <= root.child('quiz/game/deadline').val() + 2000",
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && $voter.length <= 40"
+        ".validate": "newData.hasChildren(['id', 'teams', 'steps', 'index', 'stage', 'turn', 'timerEnds']) && newData.child('stage').val().matches(/^(ask|hint|reveal)$/)",
+        "teams": {
+          "$t": {
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "score": {
+              ".validate": "newData.isNumber() && newData.val() >= -99 && newData.val() <= 999"
+            }
           }
+        },
+        "ticker": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
         }
       },
       "event": {
-        ".read": true,
         ".write": true,
-        ".validate": "newData.hasChildren(['id', 'kind', 'at']) && newData.child('kind').val().matches(/^(scream|thunder|wail|radio|message|speak)$/)",
+        ".validate": "newData.hasChildren(['id', 'kind', 'at']) && newData.child('kind').val().matches(/^(applause|boo|airhorn|drumroll|ding|buzzer|fanfare|banner)$/)",
         "id": {
           ".validate": "newData.isString() && newData.val().length < 40"
         },
@@ -73,25 +31,12 @@
         "at": {
           ".validate": "newData.isNumber() && newData.val() <= now"
         },
-        "name": {
-          ".validate": "newData.isString() && newData.val().length <= 24"
-        },
         "text": {
-          ".validate": "newData.isString() && newData.val().length <= 120"
-        },
-        "audio": {
-          ".validate": "newData.isString() && newData.val().length <= 400000"
-        },
-        "sound": {
-          ".validate": "newData.isString() && newData.val().length <= 24"
+          ".validate": "newData.isString() && newData.val().length <= 60"
         },
         "$other": {
           ".validate": false
         }
-      },
-      "unlocked": {
-        ".write": true,
-        ".validate": "newData.isBoolean()"
       }
     }
   }
