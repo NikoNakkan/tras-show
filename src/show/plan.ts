@@ -32,7 +32,7 @@ const ask = (round: Round, id: string, rand: () => number): Step => ({
 
 /**
  * A fresh show: random questions, answers shuffled, duels drawn from the easier questions.
- * `excluded` = question keys ("finish:id", "choice:qN") the host doesn't want (removed moments).
+ * `excluded` = question keys ("finish:id", "choice:qN", "order:id") the host doesn't want (removed moments).
  */
 export function planShow(rand = Math.random, excluded: ReadonlySet<string> = new Set()): Step[] {
   const finish = shuffle(FINISH.filter((q) => !excluded.has(`finish:${q.id}`)), rand).slice(0, SIZES.finish);
@@ -41,7 +41,7 @@ export function planShow(rand = Math.random, excluded: ReadonlySet<string> = new
   const duels = duelPool.slice(0, SIZES.duelQuestions * 2);
   const duelIds = new Set(duels.map((q) => q.id));
   const choice = choicePool.filter((q) => !duelIds.has(q.id)).slice(0, SIZES.choice);
-  const order = shuffle(ORDER, rand).slice(0, SIZES.order);
+  const order = shuffle(ORDER.filter((q) => !excluded.has(`order:${q.id}`)), rand).slice(0, SIZES.order);
   return [
     { kind: "title" },
     { kind: "intro", round: "finish" },

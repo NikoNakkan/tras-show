@@ -82,6 +82,21 @@ describe("flow", () => {
   });
 });
 
+describe("Βάλε στη σειρά", () => {
+  it("lists every set oldest → newest, four distinct entries each", () => {
+    // First year in the label: "Οκτ 1998" → 1998, "~2008" → 2008, "1996-97" → 1996.
+    const year = (when: string) => Number(/(19|20)\d\d/.exec(when)?.[0]);
+    for (const set of ORDER) {
+      expect(set.entries).toHaveLength(4);
+      expect(new Set(set.entries.map((e) => e.label)).size).toBe(4);
+      const years = set.entries.map((e) => year(e.when));
+      for (const y of years) expect(y, set.id).toBeGreaterThan(1990);
+      for (let i = 1; i < years.length; i++) expect(years[i], `${set.id} #${i}`).toBeGreaterThanOrEqual(years[i - 1]);
+    }
+    expect(new Set(ORDER.map((o) => o.id)).size).toBe(ORDER.length);
+  });
+});
+
 describe("cult moments and ticker", () => {
   it("has exactly 100 moments with unique ids", async () => {
     const { MOMENTS } = await import("./bank/moments");
