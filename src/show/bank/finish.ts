@@ -2,8 +2,9 @@
 // Left out on purpose: insults aimed at named people, disputed or political lines,
 // remarks about someone's looks.
 import type { FinishItem } from "../types";
+import { FINISH_MEMES } from "./finish-memes";
 
-export const FINISH: readonly FinishItem[] = [
+const CLASSIC: readonly FinishItem[] = [
   { id: "ekriksi", start: "Δεν καταλαβαίνω την…", end: "έκρηξή σου", wrong: ["αντίδρασή σου", "συμπεριφορά σου", "στεναχώρια σου"], who: "Άσπα Τσίνα, Fame Story" },
   { id: "parathyro", start: "Θα τρελαθώ, θα πηδηχτώ από το…", end: "παράθυρο!", wrong: ["μπαλκόνι!", "σανίδι!", "πάνελ!"], who: "Γιώργος Λεβέντης, X-Factor" },
   { id: "telos", start: "Και τώρα θα έρθει το τέλος του…", end: "κόσμου", wrong: ["παιχνιδιού", "νησιού", "συμβουλίου"], who: "Ο Τανιμανίδης στο Survivor" },
@@ -34,3 +35,6 @@ export const FINISH: readonly FinishItem[] = [
   { id: "thela", start: "Σας παρακαλώ, δεν θα…", end: "'θελα…", wrong: ["μπορούσα…", "έπρεπε…", "τολμούσα…"], who: "Ντόλτσε Βίτα" },
   { id: "resta", start: "Θείε, δεν έχω…", end: "ρέστα να σας δώσω", wrong: ["χρόνο να σας δώσω", "λεφτά να σας δώσω", "καιρό για σας"], who: "Μάρκος, Ευτυχισμένοι Μαζί" },
 ];
+
+/** Classic lines plus the meme lines Greeks actually quote. */
+export const FINISH: readonly FinishItem[] = [...CLASSIC, ...FINISH_MEMES];

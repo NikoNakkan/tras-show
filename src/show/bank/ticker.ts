@@ -1,36 +1,61 @@
-// Ticker headlines: real Greek-TV moments from the research (research/*.md).
-// `spoils` lists the questions a headline would give away ("choice:q12", "finish:id",
-// "order:id"); the ticker skips it whenever one of those is in tonight's show.
+// Ticker: fake-news crawl about REAL cult Greek-TV moments. Sources: oneman.gr «25 αξέχαστες
+// καλτ στιγμές» (21/11/2025), Luben TV video titles, r/greece cult-TV thread, research/memes-*.md.
+// Left out: politics, sexual slips, anything mocking private people or real misfortune.
+// `spoils` = questions a headline would give away ("finish:id", "choice:qN", "order:id");
+// the ticker skips it whenever one of them is in tonight's show.
 
 export interface Headline {
   text: string;
   spoils: string[];
 }
 
+const h = (text: string, ...spoils: string[]): Headline => ({ text, spoils });
+
 export const HEADLINES: readonly Headline[] = [
-  { text: "ΑΡΧΕΙΟ: Το πρώτο Big Brother ξεκίνησε στις 10 Σεπτεμβρίου 2001 και κράτησε 113 μέρες", spoils: ["choice:q1", "order:classics", "order:bigbrother"] },
-  { text: "ΑΡΧΕΙΟ: Ο νικητής του πρώτου Big Brother πήρε έπαθλο 50.000.000 δραχμές", spoils: ["choice:q3"] },
-  { text: "ΑΡΧΕΙΟ: Big Brother 2005, οι μανάδες των παικτών μπαίνουν στο σπίτι: γεννιέται το «Big Mother»", spoils: ["choice:q27"] },
-  { text: "ΑΡΧΕΙΟ: Big Brother 2003, «The Wall»: πλούσια εναντίον φτωχής πλευράς, έπαθλο 300.000 ευρώ", spoils: ["choice:q26"] },
-  { text: "ΑΡΧΕΙΟ: Ο πρώτος τελικός του Fame Story έγινε παραμονή Πρωτοχρονιάς του 2002", spoils: ["choice:q11", "order:games"] },
-  { text: "ΑΡΧΕΙΟ: Το τρίτο Fame Story κράτησε 6,5 μήνες, από τον Οκτώβριο του 2004 ως τον Απρίλιο του 2005", spoils: ["choice:q30"] },
-  { text: "ΘΡΥΛΙΚΕΣ ΑΤΑΚΕΣ: «Άρχεται η συνεδρίαση του Διαρκούς Ερωτοδικείου Αθηνών»", spoils: ["choice:q36", "choice:q37", "finish:erotodikeio"] },
-  { text: "ΠΙΣΩ ΑΠΟ ΤΙΣ ΚΑΜΕΡΕΣ: Το γαλλικό ARTE έκανε ρεπορτάζ για το Ερωτοδικείο το 1998 και κατέληξε «ουδέν σχόλιο»", spoils: ["choice:q36", "choice:q37"] },
-  { text: "ΑΡΧΕΙΟ: Το πρώτο ελληνικό Survivor γυρίστηκε το 2003 στη Μαλαισία", spoils: ["choice:q4", "choice:q23", "order:classics", "order:survivor"] },
-  { text: "ΑΡΧΕΙΟ: Το Survivor του 2010 πήγε μέχρι την Παταγονία", spoils: ["choice:q25"] },
-  { text: "ΑΡΧΕΙΟ: Survivor 2017 και 2018, και οι δύο κύκλοι στη Δομινικανή Δημοκρατία", spoils: ["choice:q7", "choice:q21", "order:survivor"] },
-  { text: "ΠΙΣΩ ΑΠΟ ΤΙΣ ΚΑΜΕΡΕΣ: Το Ράδιο Αρβύλα γυρίζεται στη Θεσσαλονίκη και κλείνει πάντα με ζωντανή μουσική", spoils: ["choice:q8", "choice:q9"] },
-  { text: "ΑΡΧΕΙΟ: Το Love Island Ελλάδα γυρίστηκε στην Τενερίφη", spoils: ["choice:q13", "choice:q14"] },
-  { text: "ΑΡΧΕΙΟ: Το Power of Love έκανε πρεμιέρα στις 12 Φεβρουαρίου 2018", spoils: ["choice:q15"] },
-  { text: "ΑΡΧΕΙΟ: Το Dancing with the Stars έκανε τον πρώτο του κύκλο το 2010", spoils: ["choice:q19"] },
-  { text: "ΑΡΧΕΙΟ: Ο «Εκατομμυριούχος» ξεκίνησε το 1999 στο Mega με τον Σπύρο Παπαδόπουλο", spoils: ["order:classics"] },
-  { text: "ΑΡΧΕΙΟ: Το Deal ήρθε στην ελληνική τηλεόραση τον Φεβρουάριο του 2005 με τον Χρήστο Φερεντίνο", spoils: ["order:games"] },
-  { text: "ΘΡΥΛΙΚΕΣ ΑΤΑΚΕΣ: «Είσαι ο πιο αδύναμος κρίκος. Αντίο!»", spoils: ["finish:krikos", "order:games"] },
-  { text: "ΑΡΧΕΙΟ: Τα «Παιδιά της Νύχτας» στο Κανάλι 5: τηλεφωνικές γραμμές και εξομολογήσεις στα μέσα των 90s", spoils: ["choice:q43"] },
-  { text: "ΑΡΧΕΙΟ: Ο Big Brother πρωτοβγήκε με σλόγκαν «Η ζωή κλέβει την παράσταση»", spoils: ["finish:parastasi", "choice:q1", "choice:q2"] },
+  h("LIVE: Ο Mister Μπούτιας αρνήθηκε να δώσει χέρι στον Εθνικό Σταρ", "finish:ethnos", "finish:anastima"),
+  h("ΣΑΛΟΣ: Ο Εθνικός Σταρ στον Μπούτια: «Εγώ είμαι το έθνος, εσύ είσαι τα μπούτια!»", "finish:ethnos"),
+  h("ΑΠΑΝΤΗΣΗ-ΦΩΤΙΑ: Ο Μπούτιας στον Σταρ: «Δεν έχεις το ανάστημα να με κοιτάξεις!»", "finish:anastima"),
+  h("ΕΚΤΑΚΤΟ: Εκπαιδευτής φωνάζει «Γιατί αργείς; Γιατί;», ο σερβιτόρος της ψησταριάς τρέχει ακόμα"),
+  h("LIVE: Εφευρέτης παρουσιάζει στο MEGA παπί που γεμίζει με νερό, το παπί αυτονομείται και φεύγει από το πλατό"),
+  h("ΤΩΡΑ: Γουρούνι κυνηγάει ρεπόρτερ του «Καλημέρα Ελλάδα» on air, το γουρούνι κερδίζει στα σημεία"),
+  h("ΑΠΟΚΛΕΙΣΤΙΚΟ: Η Καλομοίρα αναγνωρίζει στο «ΟΛΕ» τον πρωθυπουργό ως «Κώστα Καλάπα»"),
+  h("LIVE: Η Αννίτα Πάνια δοκιμάζει τις κινήσεις του Έλληνα Bruce Lee, ακολουθεί τούμπα"),
+  h("ΕΚΤΑΚΤΟ: Η Μανωλίδου προειδοποιεί πριν βγάλει τον πρώτο MasterChef: «Θα καταρρεύσω!»", "finish:katarrefso"),
+  h("ΤΩΡΑ: Ο νικητής του Big Brother φέρνει δίσκο με ρακές στο πλατό, ο Θέμης Γεωργαντάς δεν αφήνει το ποτήρι"),
+  h("ΣΑΛΟΣ στο «Πάμε Πακέτο»: Η Αλέκα ζητάει εξηγήσεις: «Παρακαλώ πολύ, κύριε Νεκτάριε!»", "finish:nektarie"),
+  h("ΤΩΡΑ: Παίκτρια του Bachelor ρωτάει «Είσαι καλά;» και γίνεται το mood μιας ολόκληρης χώρας"),
+  h("ΕΚΤΑΚΤΟ: Παίκτρια του Bachelor ανακοινώνει on air ότι «έχει φέτα πρόβλημα»", "finish:feta"),
+  h("LIVE: Τύπος χάνει το πλοίο ζωντανά στον ΣΚΑΪ, το πλοίο δεν γυρνάει πίσω"),
+  h("ΣΑΛΟΣ στο Ρουκ Ζουκ: Παίκτρια αφήνει τη Ζέτα Μακρυπούλια με το στόμα ανοιχτό"),
+  h("ΤΩΡΑ: Παίκτης στον Τροχό της Τύχης χάνει την ψυχραιμία του: «Ρε είσαι τρελός ρε;;;»", "finish:trelos"),
+  h("ΑΠΟΚΛΕΙΣΤΙΚΟ: Ο Κύριος Αυγολέμονος εξηγεί: «Δεν μου 'βαλε κάτι σύνθετα και μουρλοποιήθηκα»", "finish:mourlo"),
+  h("ΕΚΤΑΚΤΟ από το Ογκουνσότο: «— Ο δάσκαλος γράφει με κιμωλία; — Αμόλυβδη!»", "finish:amolyvdi"),
+  h("LIVE: Στο Deal εμφανίζεται η πιο χαλαρή παίκτρια όλων των εποχών"),
+  h("ΤΩΡΑ: Παίκτρια του Bachelor πετάει τούρτα σε παραφροσύνη και αστοχεί"),
+  h("ΣΑΛΟΣ στο Fame Story: Η Άσπα, ατάραχη: «Δεν καταλαβαίνω την έκρηξή σου»", "finish:ekriksi"),
+  h("ΕΚΤΑΚΤΟ: Ο Χατζηστεφάνου «στολίζει» on air τη Δάφνη Μπόκοτα, το Fame Story 3 παίρνει φωτιά"),
+  h("ΤΩΡΑ: Η Ζουμπουλία από τις Σέρρες βγάζει το μακρόσυρτο «ιιιιιιι», η συμπεθέρα σε επιφυλακή"),
+  h("ΑΠΟΚΛΕΙΣΤΙΚΟ: Ο Χοσέ στις Σαββατογεννημένες λανσάρει νέο προϊόν: το «Κομοτυρί»"),
+  h("ΕΚΤΑΚΤΟ: Η Δήμητρα ρωτάει για 100ή φορά τον Θοδωρή: «Εγώ πότε θα γίνω μάνα;»", "finish:mana"),
+  h("LIVE από Άνδρο: Η Βίκυ Σταυροπούλου γίνεται θηρίο: «Σωτήρη, σε πειράξανε;»", "finish:peiraxane"),
+  h("ΣΑΛΟΣ: Η Ελένη ξαναφωνάζει «Μωρή Κατακουζήνα!» και η πολυκατοικία σείεται", "finish:katakouzina"),
+  h("ΤΩΡΑ στο Survivor: Ο Gio Kay θυμάται το καπνιστό ελάφι σε ρετιρέ στην Αθήνα", "finish:elafi"),
+  h("ΑΠΟΚΛΕΙΣΤΙΚΟ στο MasterChef: «— Το κρατς; — Το κράτησα λίγο ελαφρώς»", "finish:kratisa", "finish:xoma"),
+  h("ΕΚΤΑΚΤΟ: Ο Τανιμανίδης προειδοποιεί: «Και τώρα θα έρθει το τέλος του κόσμου»", "finish:telos"),
+  h("LIVE: Ο Λεβέντης απειλεί στο X Factor: «Θα πηδηχτώ από το παράθυρο!»", "finish:parathyro"),
+  h("ΣΑΛΟΣ στο My Style Rocks: Η Ραμόνα: «Έλα μωρέ γκατούλα»", "finish:gatoula"),
+  h("ΤΩΡΑ: Ο πρέσβης ξανασερβίρει σοκολατάκια: «Μας κακομαθαίνετε, κύριε πρέσβη»", "finish:presvi"),
+  h("ΕΚΤΑΚΤΟ: Έρευνα σε όλη την Ελλάδα: «Στη μάνα σου το είπες;»", "finish:mana-ote"),
+  h("LIVE: Η Λίζα ακόμα δεν έχει απαντήσει αν θα 'ρθει", "finish:liza"),
+  h("ΤΩΡΑ: Η Πετρούλα παντός καιρού ανακοινώνει τον καιρό στο Star", "finish:petroula"),
+  h("ΣΑΛΟΣ στο New Channel: «Άρχεται η συνεδρίαση του Διαρκούς Ερωτοδικείου Αθηνών»", "finish:erotodikeio", "choice:q36", "choice:q37"),
+  h("ΕΚΤΑΚΤΟ: Ο Χατζηστεφάνου μαλώνει το πάνελ για ένα κοτόπουλο που δεν κεράστηκε ποτέ", "finish:kotopoulo"),
+  h("ΤΩΡΑ: Η Ελένη Τριφύλλη φεύγει από το πάνελ: «Δεν χαλάνε οι φιλίες για τα κόμματα»", "finish:filies"),
+  h("LIVE από τα τοπικά της Πάτρας: Σκύλος μπουκάρει στο γήπεδο, ο σπίκερ φωνάζει «ΣΚΥΛΙΙΙΙ!»"),
+  h("ΑΠΟΚΛΕΙΣΤΙΚΟ: Ο Τσουκαλάς κλείνει το τηλέφωνο σε φλύαρο ακροατή: «Άντε γεια!»", "finish:antegeia"),
 ];
 
 /** Headlines that give nothing away about tonight's questions. */
 export function safeHeadlines(usedKeys: ReadonlySet<string>): string[] {
-  return HEADLINES.filter((h) => !h.spoils.some((k) => usedKeys.has(k))).map((h) => h.text);
+  return HEADLINES.filter((x) => !x.spoils.some((k) => usedKeys.has(k))).map((x) => x.text);
 }
