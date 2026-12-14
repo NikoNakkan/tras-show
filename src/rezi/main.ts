@@ -2,6 +2,7 @@
 import "./rezi.css";
 import { requirePin } from "../admin/gate";
 import { back, next, nextLabel } from "../show/flow";
+import { hiddenKeys } from "../show/bank/ticker";
 import { newShow, ROUNDS } from "../show/plan";
 import { createShowStore, type ShowStore } from "../show/store";
 import type { ShowState } from "../show/types";
@@ -24,6 +25,7 @@ const SOUNDS: [CueKind, string][] = [
 
 let store: ShowStore;
 let state: ShowState | null = null;
+let hidden = new Set<string>(); // cult moments removed on moments.html
 
 function render(): void {
   const s = state;
@@ -67,6 +69,7 @@ function buildBoard(): void {
 
 function wire(): void {
   store = createShowStore();
+  store.onHidden((ids) => (hidden = ids));
   buildPads();
   buildBoard();
   render(); // placeholders until the database answers
@@ -128,7 +131,7 @@ function wire(): void {
       void store.patch({ "teams/0/name": names[0], "teams/1/name": names[1] });
       return;
     }
-    void store.setState(newShow(names));
+    void store.setState(newShow(names, Math.random, hiddenKeys(hidden)));
   });
 }
 

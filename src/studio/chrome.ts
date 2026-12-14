@@ -58,12 +58,12 @@ export function renderScoreboard(state: ShowState | null): void {
   [0, 1].forEach((i) => $(`.team.t${i}`).classList.toggle("on-turn", Boolean(turnOn && state?.turn === i)));
 }
 
-/** The host's own text if set, otherwise real TV-history headlines that spoil nothing. */
-export function renderTicker(state: ShowState | null): void {
+/** The host's own text if set, otherwise the kept cult moments that spoil nothing. */
+export function renderTicker(state: ShowState | null, hidden: ReadonlySet<string> = new Set()): void {
   const el = $("#ticker-text");
   const own = state?.ticker?.trim();
   const value =
-    own || mixed(safeHeadlines(usedKeys(state)), state?.id ?? "tras").join("   ★   ") || "ΤΡΑΣ ΣΟΟΥ: ζωντανά, απόψε";
+    own || mixed(safeHeadlines(usedKeys(state), hidden), state?.id ?? "tras").join("   ★   ") || "ΤΡΑΣ ΣΟΟΥ: ζωντανά, απόψε";
   if (el.dataset.value === value) return;
   el.dataset.value = value;
   el.textContent = `${value}   ★   ${value}`;

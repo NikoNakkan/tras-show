@@ -30,10 +30,13 @@ const ask = (round: Round, id: string, rand: () => number): Step => ({
   order: shuffle([0, 1, 2, 3], rand),
 });
 
-/** A fresh show: random questions, answers shuffled, duels drawn from the easier questions. */
-export function planShow(rand = Math.random): Step[] {
-  const finish = shuffle(FINISH, rand).slice(0, SIZES.finish);
-  const choicePool = shuffle(CHOICE, rand);
+/**
+ * A fresh show: random questions, answers shuffled, duels drawn from the easier questions.
+ * `excluded` = question keys ("finish:id", "choice:qN") the host doesn't want (removed moments).
+ */
+export function planShow(rand = Math.random, excluded: ReadonlySet<string> = new Set()): Step[] {
+  const finish = shuffle(FINISH.filter((q) => !excluded.has(`finish:${q.id}`)), rand).slice(0, SIZES.finish);
+  const choicePool = shuffle(CHOICE.filter((q) => !excluded.has(`choice:${q.id}`)), rand);
   const duelPool = choicePool.filter((q) => q.level < 3);
   const duels = duelPool.slice(0, SIZES.duelQuestions * 2);
   const duelIds = new Set(duels.map((q) => q.id));
@@ -55,14 +58,14 @@ export function planShow(rand = Math.random): Step[] {
   ];
 }
 
-export function newShow(teamNames: [string, string], rand = Math.random): ShowState {
+export function newShow(teamNames: [string, string], rand = Math.random, excluded: ReadonlySet<string> = new Set()): ShowState {
   return {
     id: Date.now().toString(36) + Math.floor(rand() * 1e6).toString(36),
     teams: [
       { name: teamNames[0], score: 0 },
       { name: teamNames[1], score: 0 },
     ],
-    steps: planShow(rand),
+    steps: planShow(rand, excluded),
     index: 0,
     stage: "ask",
     turn: 0,

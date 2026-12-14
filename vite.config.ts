@@ -9,6 +9,7 @@ export default defineConfig({
       input: {
         studio: resolve(import.meta.dirname, "index.html"),
         rezi: resolve(import.meta.dirname, "rezi.html"),
+        moments: resolve(import.meta.dirname, "moments.html"),
       },
     },
   },

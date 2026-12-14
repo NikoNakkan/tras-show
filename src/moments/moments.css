@@ -1,0 +1,17 @@
+/* «Στιγμές»: the list of cult moments, one tap to remove or bring back. */
+.count { margin: 0; font-size: 1.2rem; }
+.count b { color: var(--gold); font-size: 1.5rem; }
+.hint { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.filters { display: flex; gap: 8px; }
+.filters button { flex: 1; padding: 10px; background: #2c1640; }
+.filters button.on { background: var(--pink); }
+.moment-list h2 { margin: 18px 4px 8px; font-size: 1rem; color: var(--blue); text-transform: uppercase; letter-spacing: 0.04em; }
+.moment-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.moment { display: flex; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 10px 14px; }
+.moment-text { flex: 1; line-height: 1.35; }
+.moment button { flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.2rem; }
+.moment .remove { background: #4a1530; color: #ff8ab8; }
+.moment .restore { background: #12402a; color: var(--green); }
+.moment.out { opacity: 0.45; }
+.moment.out .moment-text { text-decoration: line-through; }
+.empty { color: var(--muted); text-align: center; }

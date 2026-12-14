@@ -19,6 +19,12 @@
           ".validate": "newData.isString() && newData.val().length <= 200"
         }
       },
+      "hidden": {
+        ".write": true,
+        "$id": {
+          ".validate": "newData.isBoolean() && newData.val() === true && $id.length < 40"
+        }
+      },
       "event": {
         ".write": true,
         ".validate": "newData.hasChildren(['id', 'kind', 'at']) && newData.child('kind').val().matches(/^(applause|boo|airhorn|drumroll|ding|buzzer|fanfare|banner)$/)",

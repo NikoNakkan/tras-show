@@ -1,61 +1,13 @@
-// Ticker: fake-news crawl about REAL cult Greek-TV moments. Sources: oneman.gr «25 αξέχαστες
-// καλτ στιγμές» (21/11/2025), Luben TV video titles, r/greece cult-TV thread, research/memes-*.md.
-// Left out: politics, sexual slips, anything mocking private people or real misfortune.
-// `spoils` = questions a headline would give away ("finish:id", "choice:qN", "order:id");
-// the ticker skips it whenever one of them is in tonight's show.
+// The studio ticker: the 100 cult moments (moments.ts) minus the ones the host removed, and
+// minus any that would give away one of tonight's questions.
+import { MOMENTS } from "./moments";
 
-export interface Headline {
-  text: string;
-  spoils: string[];
+/** Moment lines safe to show tonight. */
+export function safeHeadlines(usedKeys: ReadonlySet<string>, hidden: ReadonlySet<string> = new Set()): string[] {
+  return MOMENTS.filter((x) => !hidden.has(x.id) && !x.keys.some((k) => usedKeys.has(k))).map((x) => x.text);
 }
 
-const h = (text: string, ...spoils: string[]): Headline => ({ text, spoils });
-
-export const HEADLINES: readonly Headline[] = [
-  h("LIVE: Ο Mister Μπούτιας αρνήθηκε να δώσει χέρι στον Εθνικό Σταρ", "finish:ethnos", "finish:anastima"),
-  h("ΣΑΛΟΣ: Ο Εθνικός Σταρ στον Μπούτια: «Εγώ είμαι το έθνος, εσύ είσαι τα μπούτια!»", "finish:ethnos"),
-  h("ΑΠΑΝΤΗΣΗ-ΦΩΤΙΑ: Ο Μπούτιας στον Σταρ: «Δεν έχεις το ανάστημα να με κοιτάξεις!»", "finish:anastima"),
-  h("ΕΚΤΑΚΤΟ: Εκπαιδευτής φωνάζει «Γιατί αργείς; Γιατί;», ο σερβιτόρος της ψησταριάς τρέχει ακόμα"),
-  h("LIVE: Εφευρέτης παρουσιάζει στο MEGA παπί που γεμίζει με νερό, το παπί αυτονομείται και φεύγει από το πλατό"),
-  h("ΤΩΡΑ: Γουρούνι κυνηγάει ρεπόρτερ του «Καλημέρα Ελλάδα» on air, το γουρούνι κερδίζει στα σημεία"),
-  h("ΑΠΟΚΛΕΙΣΤΙΚΟ: Η Καλομοίρα αναγνωρίζει στο «ΟΛΕ» τον πρωθυπουργό ως «Κώστα Καλάπα»"),
-  h("LIVE: Η Αννίτα Πάνια δοκιμάζει τις κινήσεις του Έλληνα Bruce Lee, ακολουθεί τούμπα"),
-  h("ΕΚΤΑΚΤΟ: Η Μανωλίδου προειδοποιεί πριν βγάλει τον πρώτο MasterChef: «Θα καταρρεύσω!»", "finish:katarrefso"),
-  h("ΤΩΡΑ: Ο νικητής του Big Brother φέρνει δίσκο με ρακές στο πλατό, ο Θέμης Γεωργαντάς δεν αφήνει το ποτήρι"),
-  h("ΣΑΛΟΣ στο «Πάμε Πακέτο»: Η Αλέκα ζητάει εξηγήσεις: «Παρακαλώ πολύ, κύριε Νεκτάριε!»", "finish:nektarie"),
-  h("ΤΩΡΑ: Παίκτρια του Bachelor ρωτάει «Είσαι καλά;» και γίνεται το mood μιας ολόκληρης χώρας"),
-  h("ΕΚΤΑΚΤΟ: Παίκτρια του Bachelor ανακοινώνει on air ότι «έχει φέτα πρόβλημα»", "finish:feta"),
-  h("LIVE: Τύπος χάνει το πλοίο ζωντανά στον ΣΚΑΪ, το πλοίο δεν γυρνάει πίσω"),
-  h("ΣΑΛΟΣ στο Ρουκ Ζουκ: Παίκτρια αφήνει τη Ζέτα Μακρυπούλια με το στόμα ανοιχτό"),
-  h("ΤΩΡΑ: Παίκτης στον Τροχό της Τύχης χάνει την ψυχραιμία του: «Ρε είσαι τρελός ρε;;;»", "finish:trelos"),
-  h("ΑΠΟΚΛΕΙΣΤΙΚΟ: Ο Κύριος Αυγολέμονος εξηγεί: «Δεν μου 'βαλε κάτι σύνθετα και μουρλοποιήθηκα»", "finish:mourlo"),
-  h("ΕΚΤΑΚΤΟ από το Ογκουνσότο: «— Ο δάσκαλος γράφει με κιμωλία; — Αμόλυβδη!»", "finish:amolyvdi"),
-  h("LIVE: Στο Deal εμφανίζεται η πιο χαλαρή παίκτρια όλων των εποχών"),
-  h("ΤΩΡΑ: Παίκτρια του Bachelor πετάει τούρτα σε παραφροσύνη και αστοχεί"),
-  h("ΣΑΛΟΣ στο Fame Story: Η Άσπα, ατάραχη: «Δεν καταλαβαίνω την έκρηξή σου»", "finish:ekriksi"),
-  h("ΕΚΤΑΚΤΟ: Ο Χατζηστεφάνου «στολίζει» on air τη Δάφνη Μπόκοτα, το Fame Story 3 παίρνει φωτιά"),
-  h("ΤΩΡΑ: Η Ζουμπουλία από τις Σέρρες βγάζει το μακρόσυρτο «ιιιιιιι», η συμπεθέρα σε επιφυλακή"),
-  h("ΑΠΟΚΛΕΙΣΤΙΚΟ: Ο Χοσέ στις Σαββατογεννημένες λανσάρει νέο προϊόν: το «Κομοτυρί»"),
-  h("ΕΚΤΑΚΤΟ: Η Δήμητρα ρωτάει για 100ή φορά τον Θοδωρή: «Εγώ πότε θα γίνω μάνα;»", "finish:mana"),
-  h("LIVE από Άνδρο: Η Βίκυ Σταυροπούλου γίνεται θηρίο: «Σωτήρη, σε πειράξανε;»", "finish:peiraxane"),
-  h("ΣΑΛΟΣ: Η Ελένη ξαναφωνάζει «Μωρή Κατακουζήνα!» και η πολυκατοικία σείεται", "finish:katakouzina"),
-  h("ΤΩΡΑ στο Survivor: Ο Gio Kay θυμάται το καπνιστό ελάφι σε ρετιρέ στην Αθήνα", "finish:elafi"),
-  h("ΑΠΟΚΛΕΙΣΤΙΚΟ στο MasterChef: «— Το κρατς; — Το κράτησα λίγο ελαφρώς»", "finish:kratisa", "finish:xoma"),
-  h("ΕΚΤΑΚΤΟ: Ο Τανιμανίδης προειδοποιεί: «Και τώρα θα έρθει το τέλος του κόσμου»", "finish:telos"),
-  h("LIVE: Ο Λεβέντης απειλεί στο X Factor: «Θα πηδηχτώ από το παράθυρο!»", "finish:parathyro"),
-  h("ΣΑΛΟΣ στο My Style Rocks: Η Ραμόνα: «Έλα μωρέ γκατούλα»", "finish:gatoula"),
-  h("ΤΩΡΑ: Ο πρέσβης ξανασερβίρει σοκολατάκια: «Μας κακομαθαίνετε, κύριε πρέσβη»", "finish:presvi"),
-  h("ΕΚΤΑΚΤΟ: Έρευνα σε όλη την Ελλάδα: «Στη μάνα σου το είπες;»", "finish:mana-ote"),
-  h("LIVE: Η Λίζα ακόμα δεν έχει απαντήσει αν θα 'ρθει", "finish:liza"),
-  h("ΤΩΡΑ: Η Πετρούλα παντός καιρού ανακοινώνει τον καιρό στο Star", "finish:petroula"),
-  h("ΣΑΛΟΣ στο New Channel: «Άρχεται η συνεδρίαση του Διαρκούς Ερωτοδικείου Αθηνών»", "finish:erotodikeio", "choice:q36", "choice:q37"),
-  h("ΕΚΤΑΚΤΟ: Ο Χατζηστεφάνου μαλώνει το πάνελ για ένα κοτόπουλο που δεν κεράστηκε ποτέ", "finish:kotopoulo"),
-  h("ΤΩΡΑ: Η Ελένη Τριφύλλη φεύγει από το πάνελ: «Δεν χαλάνε οι φιλίες για τα κόμματα»", "finish:filies"),
-  h("LIVE από τα τοπικά της Πάτρας: Σκύλος μπουκάρει στο γήπεδο, ο σπίκερ φωνάζει «ΣΚΥΛΙΙΙΙ!»"),
-  h("ΑΠΟΚΛΕΙΣΤΙΚΟ: Ο Τσουκαλάς κλείνει το τηλέφωνο σε φλύαρο ακροατή: «Άντε γεια!»", "finish:antegeia"),
-];
-
-/** Headlines that give nothing away about tonight's questions. */
-export function safeHeadlines(usedKeys: ReadonlySet<string>): string[] {
-  return HEADLINES.filter((x) => !x.spoils.some((k) => usedKeys.has(k))).map((x) => x.text);
+/** Questions about moments the host removed: new shows leave them out. */
+export function hiddenKeys(hidden: ReadonlySet<string>): Set<string> {
+  return new Set(MOMENTS.filter((x) => hidden.has(x.id)).flatMap((x) => x.keys));
 }

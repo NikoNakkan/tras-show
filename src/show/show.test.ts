@@ -82,21 +82,43 @@ describe("flow", () => {
   });
 });
 
-describe("ticker", () => {
-  it("never shows a headline that gives away tonight's questions", async () => {
-    const { HEADLINES, safeHeadlines } = await import("./bank/ticker");
+describe("cult moments and ticker", () => {
+  it("has exactly 100 moments with unique ids", async () => {
+    const { MOMENTS } = await import("./bank/moments");
+    expect(MOMENTS).toHaveLength(100);
+    expect(new Set(MOMENTS.map((x) => x.id)).size).toBe(100);
+  });
+
+  it("never shows a moment that gives away tonight's questions", async () => {
+    const { MOMENTS } = await import("./bank/moments");
+    const { safeHeadlines } = await import("./bank/ticker");
     for (let seed = 1; seed < 30; seed++) {
       const steps = planShow(rng(seed));
       const used = new Set(asks(steps).map((s) => `${s.round === "duel" ? "choice" : s.round}:${s.id}`));
       const shown = safeHeadlines(used);
-      for (const h of HEADLINES) if (h.spoils.some((k) => used.has(k))) expect(shown).not.toContain(h.text);
-      expect(shown.length).toBeGreaterThan(0);
+      for (const x of MOMENTS) if (x.keys.some((k) => used.has(k))) expect(shown).not.toContain(x.text);
+      expect(shown.length).toBeGreaterThan(40);
     }
   });
 
   it("only refers to questions that exist", async () => {
-    const { HEADLINES } = await import("./bank/ticker");
+    const { MOMENTS } = await import("./bank/moments");
     const keys = new Set([...FINISH.map((q) => `finish:${q.id}`), ...CHOICE.map((q) => `choice:${q.id}`), ...ORDER.map((q) => `order:${q.id}`)]);
-    for (const h of HEADLINES) for (const k of h.spoils) expect(keys.has(k), k).toBe(true);
+    for (const x of MOMENTS) for (const k of x.keys) expect(keys.has(k), k).toBe(true);
+  });
+
+  it("keeps removed moments off the ticker and their questions out of new shows", async () => {
+    const { MOMENTS } = await import("./bank/moments");
+    const { hiddenKeys, safeHeadlines } = await import("./bank/ticker");
+    const hidden = new Set(MOMENTS.filter((x) => x.keys.length > 0).slice(0, 30).map((x) => x.id));
+    const banned = hiddenKeys(hidden);
+    const shown = safeHeadlines(new Set(), hidden);
+    expect(shown).toHaveLength(70);
+    for (const x of MOMENTS) if (hidden.has(x.id)) expect(shown).not.toContain(x.text);
+    for (let seed = 1; seed < 20; seed++) {
+      const steps = planShow(rng(seed), banned);
+      for (const s of asks(steps)) expect(banned.has(`${s.round === "duel" ? "choice" : s.round}:${s.id}`)).toBe(false);
+      expect(asks(steps).filter((s) => s.round === "finish")).toHaveLength(SIZES.finish);
+    }
   });
 });
