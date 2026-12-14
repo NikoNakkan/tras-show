@@ -1,6 +1,7 @@
 // Studio screen (TV/laptop): shows whatever the Ρεζί puts on air, and plays the sounds.
 import "./studio.css";
 import "./stage.css";
+import "./thermo.css";
 import { unlock } from "../audio/engine";
 import { applause, airhorn, boo, buzzer, ding, drumroll, fanfare, whoosh } from "../audio/sfx";
 import { createShowStore } from "../show/store";
@@ -8,6 +9,7 @@ import type { ShowState } from "../show/types";
 import type { ShowEvent } from "../sync/types";
 import { renderScoreboard, renderTicker, renderTimer, showBanner } from "./chrome";
 import { renderStage } from "./stage";
+import { renderThermo } from "./thermo";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel) as T;
 const store = createShowStore();
@@ -45,6 +47,7 @@ function render(state: ShowState | null): void {
     renderStage($("#stage"), state); // scores can still change on the final card
   }
   renderScoreboard(state);
+  renderThermo(state);
   renderTicker(state, hidden);
   const ends = state?.timerEnds ?? 0;
   if (ends !== timerShown) {

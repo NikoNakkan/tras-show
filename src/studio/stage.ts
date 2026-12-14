@@ -14,6 +14,22 @@ function titleCard(): string {
     </div>`;
 }
 
+/** Opens each team's half. The second one shows the score to beat. */
+function halfCard(step: Extract<Step, { kind: "half" }>, state: ShowState): string {
+  const team = state.teams[step.team];
+  const first = state.teams[0];
+  const goal =
+    step.team === 0
+      ? `<p class="rules">Παίζει πρώτη. Ό,τι μαζέψει γίνεται ο στόχος.</p>`
+      : `<p class="rules">Για να κερδίσει πρέπει να ξεπεράσει τους</p><p class="target-score">${first.score}</p><p class="points">πόντους της ομάδας «${esc(first.name)}»</p>`;
+  return `
+    <div class="intro-card half-card t${step.team}">
+      <div class="breaking">${step.team === 0 ? "ΠΡΩΤΗ ΣΤΟ ΠΛΑΤΟ" : "ΤΩΡΑ ΠΑΙΖΕΙ"}</div>
+      <h1>${esc(team?.name ?? "")}</h1>
+      ${goal}
+    </div>`;
+}
+
 function introCard(step: Extract<Step, { kind: "intro" }>): string {
   const r = ROUNDS[step.round];
   const title = step.round === "duel" ? `${r.title} ${step.duel ?? ""}` : r.title;
@@ -40,7 +56,7 @@ function badge(step: AskStep, state: ShowState): string {
   if (step.round === "duel") return `<div class="chip duel">⚔️ ΜΟΝΟΜΑΧΙΑ · ένας από κάθε ομάδα!</div>`;
   const team = state.teams[state.turn];
   return `<div class="chip round">${esc(ROUNDS[step.round].title)}</div>
-    <div class="chip turn t${state.turn}">Σειρά: ${esc(team?.name ?? "")}</div>`;
+    <div class="chip turn t${state.turn}">Παίζει: ${esc(team?.name ?? "")}</div>`;
 }
 
 function askCard(step: AskStep, state: ShowState): string {
@@ -104,7 +120,8 @@ function confetti(count: number): string {
 export function renderStage(root: HTMLElement, state: ShowState | null): void {
   const step = state?.steps[state.index];
   let html = titleCard();
-  if (state && step?.kind === "intro") html = introCard(step);
+  if (state && step?.kind === "half") html = halfCard(step, state);
+  else if (state && step?.kind === "intro") html = introCard(step);
   else if (state && step?.kind === "ask") html = askCard(step, state);
   else if (state && step?.kind === "final") html = finalCard(state);
   root.innerHTML = `<div class="card-wrap ${step?.kind ?? "title"} stage-${state?.stage ?? "ask"}">${html}</div>`;

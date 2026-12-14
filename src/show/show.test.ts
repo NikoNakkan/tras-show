@@ -17,24 +17,35 @@ describe("banks", () => {
   });
 
   it("have enough material for a full show", () => {
-    expect(FINISH.length).toBeGreaterThanOrEqual(SIZES.finish);
-    expect(CHOICE.length).toBeGreaterThanOrEqual(SIZES.choice + 2 * SIZES.duelQuestions);
-    expect(ORDER.length).toBeGreaterThanOrEqual(SIZES.order);
+    // Each team gets its own questions, so every bank needs two halves' worth.
+    expect(FINISH.length).toBeGreaterThanOrEqual(2 * SIZES.finish);
+    expect(CHOICE.length).toBeGreaterThanOrEqual(2 * SIZES.choice);
+    expect(ORDER.length).toBeGreaterThanOrEqual(2 * SIZES.order);
   });
 });
 
 describe("planShow", () => {
   const steps = planShow(rng(7));
 
-  it("runs title → finish → duel → choice → duel → order → final", () => {
-    const shape = steps.filter((s) => s.kind !== "ask").map((s) => (s.kind === "intro" ? s.round : s.kind));
-    expect(shape).toEqual(["title", "finish", "duel", "choice", "duel", "order", "final"]);
+  it("runs team 1's half, then team 2's half, then the final, with no duels", () => {
+    const shape = steps
+      .filter((s) => s.kind !== "ask")
+      .map((s) => (s.kind === "intro" ? `${s.round}${s.team}` : s.kind === "half" ? `half${s.team}` : s.kind));
+    expect(shape).toEqual(["title", "half0", "finish0", "choice0", "order0", "half1", "finish1", "choice1", "order1", "final"]);
+    expect(asks(steps).some((s) => s.round === "duel")).toBe(false);
   });
 
-  it("never repeats a question, duels included", () => {
-    const ids = asks(steps).map((s) => `${s.round === "duel" ? "choice" : s.round}:${s.id}`);
+  it("gives each team its own questions, never repeated", () => {
+    const ids = asks(steps).map((s) => `${s.round}:${s.id}`);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(asks(steps).length).toBe(SIZES.finish + SIZES.choice + 2 * SIZES.duelQuestions + SIZES.order);
+    for (const team of [0, 1]) {
+      const mine = asks(steps).filter((s) => s.team === team);
+      expect(mine.length).toBe(SIZES.finish + SIZES.choice + SIZES.order);
+      for (const round of ["finish", "choice", "order"] as const) expect(mine.filter((s) => s.round === round)).toHaveLength(SIZES[round]);
+    }
+    // Every step after team 2's card belongs to team 2.
+    const half2 = steps.findIndex((s) => s.kind === "half" && s.team === 1);
+    for (const s of steps.slice(half2)) if (s.kind === "ask" || s.kind === "intro") expect(s.team).toBe(1);
   });
 
   it("keeps the correct answer findable after shuffling", () => {
@@ -52,23 +63,28 @@ describe("flow", () => {
   const go = (s: ShowState) => ({ ...s, ...(next(s) ?? {}) });
 
   it("walks finish questions through ask → hint → reveal, others ask → reveal", () => {
-    let s = go(go(show())); // title → intro → first finish question
+    let s = go(go(go(show()))); // title → team card → intro → first finish question
     expect([s.steps[s.index].kind, s.stage]).toEqual(["ask", "ask"]);
     expect(nextLabel(s)).toContain("4 επιλογές");
     s = go(s);
     expect(s.stage).toBe("hint");
     s = go(s);
     expect(s.stage).toBe("reveal");
-    const firstDuelQuestion = s.steps.findIndex((x) => x.kind === "ask" && x.round === "duel");
-    s = { ...s, index: firstDuelQuestion, stage: "ask" };
+    const firstChoice = s.steps.findIndex((x) => x.kind === "ask" && x.round === "choice");
+    s = { ...s, index: firstChoice, stage: "ask" };
     expect(go(s).stage).toBe("reveal");
   });
 
-  it("alternates the starting team and goes back exactly", () => {
-    let s = go(go(show()));
+  it("keeps the turn on the team whose half it is, and goes back exactly", () => {
+    let s = go(go(go(show())));
     expect(s.turn).toBe(0);
-    s = go(go(go(s))); // next finish question
-    expect(s.turn).toBe(1);
+    s = go(go(go(s))); // next finish question: still team 1's half
+    expect(s.turn).toBe(0);
+    const half2 = s.steps.findIndex((x) => x.kind === "half" && x.team === 1);
+    s = go({ ...s, index: half2 - 1, stage: "reveal" });
+    expect([s.steps[s.index].kind, s.turn]).toEqual(["half", 1]);
+    s = go(go(s));
+    expect([s.steps[s.index].kind, s.turn]).toEqual(["ask", 1]);
     const before = { ...s };
     const b = back(go(s));
     expect(b).toEqual({ index: before.index, stage: before.stage, turn: before.turn, timerEnds: 0 });
@@ -109,7 +125,7 @@ describe("cult moments and ticker", () => {
     const { safeHeadlines } = await import("./bank/ticker");
     for (let seed = 1; seed < 30; seed++) {
       const steps = planShow(rng(seed));
-      const used = new Set(asks(steps).map((s) => `${s.round === "duel" ? "choice" : s.round}:${s.id}`));
+      const used = new Set(asks(steps).map((s) => `${s.round}:${s.id}`));
       const shown = safeHeadlines(used);
       for (const x of MOMENTS) if (x.keys.some((k) => used.has(k))) expect(shown).not.toContain(x.text);
       expect(shown.length).toBeGreaterThan(40);
@@ -132,8 +148,8 @@ describe("cult moments and ticker", () => {
     for (const x of MOMENTS) if (hidden.has(x.id)) expect(shown).not.toContain(x.text);
     for (let seed = 1; seed < 20; seed++) {
       const steps = planShow(rng(seed), banned);
-      for (const s of asks(steps)) expect(banned.has(`${s.round === "duel" ? "choice" : s.round}:${s.id}`)).toBe(false);
-      expect(asks(steps).filter((s) => s.round === "finish")).toHaveLength(SIZES.finish);
+      for (const s of asks(steps)) expect(banned.has(`${s.round}:${s.id}`)).toBe(false);
+      expect(asks(steps).filter((s) => s.round === "finish")).toHaveLength(2 * SIZES.finish);
     }
   });
 });

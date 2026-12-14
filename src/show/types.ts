@@ -1,6 +1,9 @@
 // «ΤΡΑΣ ΣΟΟΥ»: data shapes shared by the studio screen, the Ρεζί and the banks.
 
+/** "duel" is no longer planned (teams now play one after the other); kept so older shows still render. */
 export type Round = "finish" | "choice" | "order" | "duel";
+
+export type TeamIndex = 0 | 1;
 
 /** «Συμπλήρωσε τη φράση»: the start of a famous line; the ending is the answer. */
 export interface FinishItem {
@@ -33,10 +36,15 @@ export interface OrderEntry {
   when: string;
 }
 
+/**
+ * A show is two halves: team 0 plays all its rounds, then team 1 plays its own questions and
+ * must beat team 0's score. `team` = whose half a step belongs to (absent in older shows).
+ */
 export type Step =
   | { kind: "title" }
-  | { kind: "intro"; round: Round; duel?: number }
-  | { kind: "ask"; round: Round; id: string; order: number[] }
+  | { kind: "half"; team: TeamIndex }
+  | { kind: "intro"; round: Round; duel?: number; team?: TeamIndex }
+  | { kind: "ask"; round: Round; id: string; order: number[]; team?: TeamIndex }
   | { kind: "final" };
 
 /** Where a question is: just asked, hint shown (finish only), answer revealed. */
@@ -53,7 +61,7 @@ export interface ShowState {
   steps: Step[];
   index: number;
   stage: Stage;
-  /** Whose turn it is on this question (0 or 1). */
+  /** Whose half it is (0 or 1). */
   turn: number;
   /** Server-time ms when the on-screen countdown ends, or 0 for none. */
   timerEnds: number;

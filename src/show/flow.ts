@@ -8,8 +8,11 @@ export function stagesOf(state: ShowState, index = state.index): Stage[] {
   return step.round === "finish" ? ["ask", "hint", "reveal"] : ["ask", "reveal"];
 }
 
-/** Which team starts a question: they alternate through the round. */
+/** Whose half a step is in. Older shows (no `team` on steps) alternated within each round. */
 function turnFor(state: ShowState, index: number): number {
+  const step = state.steps[index];
+  if (step && "team" in step && step.team !== undefined) return step.team;
+  if (step?.kind === "final") return state.turn;
   let n = 0;
   for (let i = index - 1; i >= 0 && state.steps[i].kind === "ask"; i--) n++;
   return n % 2;
@@ -47,6 +50,7 @@ export function nextLabel(state: ShowState): string {
   }
   const following = state.steps[state.index + 1];
   if (!following) return "—";
+  if (following.kind === "half") return "▶ Παίζει η επόμενη ομάδα";
   if (following.kind === "intro") return "▶ Επόμενος γύρος";
   if (following.kind === "final") return "🏆 Τελικό σκορ";
   return "▶ Επόμενη ερώτηση";

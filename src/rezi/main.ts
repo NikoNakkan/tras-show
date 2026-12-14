@@ -36,7 +36,6 @@ function render(): void {
   $("#cue").innerHTML = s ? cueHtml(s) : "";
   const step = s?.steps[s.index];
   const asking = step?.kind === "ask";
-  $<HTMLButtonElement>("#steal").disabled = !asking || step.round === "duel";
   $("#points-hint").textContent = asking ? `Πόντοι: ${ROUNDS[step.round].points}` : "";
   document.querySelectorAll<HTMLElement>(".team-pad").forEach((pad) => {
     const i = Number(pad.dataset.team);
@@ -101,7 +100,6 @@ function wire(): void {
   });
   $("#timer").addEventListener("click", () => state && void store.patch({ timerEnds: serverNow() + TIMER_SECONDS * 1000 }));
   $("#timer-stop").addEventListener("click", () => state && void store.patch({ timerEnds: 0 }));
-  $("#steal").addEventListener("click", () => state && void store.patch({ turn: 1 - state.turn }));
 
   $("#banner-form").addEventListener("submit", (e) => {
     e.preventDefault();

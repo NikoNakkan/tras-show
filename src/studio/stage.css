@@ -93,3 +93,9 @@
 
 @media (max-width: 700px) { .options { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .rays, .logo, .confetti i, .ticker-text { animation: none; } }
+
+/* Opening card of each team's half; the second shows the score to beat. */
+.half-card h1 { font-size: clamp(3rem, 9vw, 8.5rem); }
+.target-score { margin: 0; font-weight: 900; font-size: clamp(4rem, 14vw, 12rem); line-height: 1; color: var(--gold); text-shadow: 0 0 40px rgba(255, 210, 63, 0.55), 0 8px 0 rgba(0, 0, 0, 0.4); animation: throb 1.2s ease-in-out infinite; }
+@keyframes throb { 50% { transform: scale(1.08); } }
+

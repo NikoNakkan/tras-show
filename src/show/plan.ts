@@ -2,17 +2,17 @@
 import { CHOICE } from "./bank/choice";
 import { FINISH } from "./bank/finish";
 import { ORDER } from "./bank/order";
-import type { ChoiceItem, FinishItem, OrderItem, Round, ShowState, Step } from "./types";
+import type { ChoiceItem, FinishItem, OrderItem, Round, ShowState, Step, TeamIndex } from "./types";
 
 export const ROUNDS: Record<Round, { title: string; rules: string; points: string }> = {
   finish: { title: "Συμπλήρωσε τη φράση", rules: "Η αρχή μιας θρυλικής ατάκας. Πώς τελειώνει;", points: "2 πόντοι η σωστή" },
   choice: { title: "Πολλαπλή επιλογή", rules: "Τέσσερις απαντήσεις, μία σωστή.", points: "2 πόντοι η σωστή" },
   order: { title: "Βάλε στη σειρά", rules: "Από το παλαιότερο στο νεότερο. Ποιο βγήκε πρώτο;", points: "1 πόντος ανά θέση, +2 για τέλεια σειρά" },
-  duel: { title: "Μονομαχία", rules: "Ένας από κάθε ομάδα. Όποιος φωνάξει πρώτος τη σωστή απάντηση.", points: "Νικητής στις 3: +5 πόντοι" },
+  duel: { title: "Μονομαχία", rules: "Ένας από κάθε ομάδα. Όποιος φωνάξει πρώτος τη σωστή απάντηση.", points: "Νικητής στις 3: +5 πόντοι" }, // older shows only
 };
 
-/** How many questions each segment gets (≈15 minutes in total). */
-export const SIZES = { finish: 6, choice: 6, duelQuestions: 3, order: 5 } as const;
+/** Questions per team in each round (two halves of ≈7 minutes). */
+export const SIZES = { finish: 4, choice: 4, order: 3 } as const;
 
 function shuffle<T>(items: readonly T[], rand: () => number): T[] {
   const out = [...items];
@@ -23,39 +23,35 @@ function shuffle<T>(items: readonly T[], rand: () => number): T[] {
   return out;
 }
 
-const ask = (round: Round, id: string, rand: () => number): Step => ({
+const ask = (round: Round, id: string, team: TeamIndex, rand: () => number): Step => ({
   kind: "ask",
   round,
   id,
   order: shuffle([0, 1, 2, 3], rand),
+  team,
 });
 
 /**
- * A fresh show: random questions, answers shuffled, duels drawn from the easier questions.
+ * A fresh show: team 0 plays finish → choice → order, then team 1 plays the same rounds with
+ * different questions and has to beat team 0's score. Answers are shuffled.
  * `excluded` = question keys ("finish:id", "choice:qN", "order:id") the host doesn't want (removed moments).
  */
 export function planShow(rand = Math.random, excluded: ReadonlySet<string> = new Set()): Step[] {
-  const finish = shuffle(FINISH.filter((q) => !excluded.has(`finish:${q.id}`)), rand).slice(0, SIZES.finish);
-  const choicePool = shuffle(CHOICE.filter((q) => !excluded.has(`choice:${q.id}`)), rand);
-  const duelPool = choicePool.filter((q) => q.level < 3);
-  const duels = duelPool.slice(0, SIZES.duelQuestions * 2);
-  const duelIds = new Set(duels.map((q) => q.id));
-  const choice = choicePool.filter((q) => !duelIds.has(q.id)).slice(0, SIZES.choice);
-  const order = shuffle(ORDER.filter((q) => !excluded.has(`order:${q.id}`)), rand).slice(0, SIZES.order);
-  return [
-    { kind: "title" },
-    { kind: "intro", round: "finish" },
-    ...finish.map((q) => ask("finish", q.id, rand)),
-    { kind: "intro", round: "duel", duel: 1 },
-    ...duels.slice(0, SIZES.duelQuestions).map((q) => ask("duel", q.id, rand)),
-    { kind: "intro", round: "choice" },
-    ...choice.map((q) => ask("choice", q.id, rand)),
-    { kind: "intro", round: "duel", duel: 2 },
-    ...duels.slice(SIZES.duelQuestions).map((q) => ask("duel", q.id, rand)),
-    { kind: "intro", round: "order" },
-    ...order.map((q) => ask("order", q.id, rand)),
-    { kind: "final" },
+  const draw = <T extends { id: string }>(pool: readonly T[], key: string, n: number) =>
+    shuffle(pool.filter((q) => !excluded.has(`${key}:${q.id}`)), rand).slice(0, n * 2);
+  const pools = {
+    finish: draw(FINISH, "finish", SIZES.finish),
+    choice: draw(CHOICE, "choice", SIZES.choice),
+    order: draw(ORDER, "order", SIZES.order),
+  };
+  const half = (team: TeamIndex): Step[] => [
+    { kind: "half", team },
+    ...(["finish", "choice", "order"] as const).flatMap((round): Step[] => [
+      { kind: "intro", round, team },
+      ...pools[round].slice(team * SIZES[round], (team + 1) * SIZES[round]).map((q) => ask(round, q.id, team, rand)),
+    ]),
   ];
+  return [{ kind: "title" }, ...half(0), ...half(1), { kind: "final" }];
 }
 
 export function newShow(teamNames: [string, string], rand = Math.random, excluded: ReadonlySet<string> = new Set()): ShowState {
