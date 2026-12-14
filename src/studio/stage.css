@@ -4,22 +4,35 @@
 @keyframes zoom-in { from { transform: scale(0.85); opacity: 0; } }
 .stage-hint .card-wrap, .stage-reveal .card-wrap { animation: none; }
 
-/* Chrome / gold headline text. */
+/* Headline text: early-2000s TV WordArt, flat yellow, fat black outline, hard pink extrusion. */
 .logo, .intro-card h1, .winner {
   margin: 0;
+  font-family: "Commissioner", "Arial Black", sans-serif;
   font-weight: 900;
-  font-style: italic;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  background: linear-gradient(180deg, #fff 0%, #ffe8a3 38%, #e0a100 52%, #fff2bf 80%, #ffd23f 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 5px 0 #8a1260) drop-shadow(0 0 22px rgba(255, 45, 149, 0.7));
+  font-variation-settings: "FLAR" 100, "VOLM" 100, "slnt" -10;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  color: #ffe100;
+  -webkit-text-stroke: 0.05em #120414;
+  paint-order: stroke fill;
+  text-shadow:
+    0.02em 0.02em 0 #e6007e, 0.04em 0.04em 0 #e6007e, 0.06em 0.06em 0 #c8006d, 0.08em 0.08em 0 #c8006d,
+    0.1em 0.1em 0 #a3005a, 0.12em 0.12em 0 #120414;
 }
-.logo { font-size: clamp(4rem, 15vw, 13rem); animation: wobble 3s ease-in-out infinite; }
-@keyframes wobble { 50% { transform: rotate(-2deg) scale(1.03); } }
-.tagline { margin: 0; font-weight: 800; font-size: clamp(1.1rem, 2.6vw, 2.4rem); color: var(--blue); text-shadow: 0 0 16px rgba(25, 195, 255, 0.7); }
+.logo { position: relative; margin-bottom: 3vh; font-size: clamp(4rem, 15vw, 13rem); transform: rotate(-4deg); animation: wobble 3s ease-in-out infinite; }
+/* Cheap starburst behind the logo. */
+.logo::before {
+  content: "";
+  position: absolute;
+  inset: 2% -16% 4%;
+  z-index: -1;
+  background: #ff2d95;
+  border: 0.04em solid #120414;
+  clip-path: polygon(50% 0%, 58% 14%, 74% 4%, 74% 21%, 92% 18%, 84% 34%, 100% 42%, 86% 52%, 98% 66%, 80% 68%, 84% 86%, 67% 80%, 60% 100%, 50% 86%, 40% 100%, 33% 80%, 16% 86%, 20% 68%, 2% 66%, 14% 52%, 0% 42%, 16% 34%, 8% 18%, 26% 21%, 26% 4%, 42% 14%);
+  animation: spin 40s linear infinite reverse;
+}
+@keyframes wobble { 50% { transform: rotate(-6deg) scale(1.04); } }
+.tagline { position: relative; z-index: 1; margin: 0; font-weight: 800; font-size: clamp(1.1rem, 2.6vw, 2.4rem); color: var(--blue); text-shadow: 0 0 16px rgba(25, 195, 255, 0.7); }
 .soon { margin: 0; font-weight: 800; font-size: clamp(1rem, 2.2vw, 2rem); }
 .soon b { color: var(--red); animation: blink 1s steps(2) infinite; }
 

@@ -53,15 +53,14 @@ body.studio {
 .live .dot { width: 0.6em; height: 0.6em; border-radius: 50%; background: #fff; animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0.15; } }
 .channel {
+  font-family: "Commissioner", "Arial Black", sans-serif;
   font-weight: 900;
-  font-style: italic;
+  font-variation-settings: "FLAR" 100, "VOLM" 100, "slnt" -10;
   font-size: clamp(1.4rem, 3vw, 2.8rem);
-  letter-spacing: -0.02em;
-  background: linear-gradient(180deg, #fff 0%, #ffe8a3 40%, #d99b00 55%, #fff1b8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 3px 0 #7a1050) drop-shadow(0 0 12px rgba(255, 210, 63, 0.5));
+  color: #ffe100;
+  -webkit-text-stroke: 0.06em #120414;
+  paint-order: stroke fill;
+  text-shadow: 0.05em 0.05em 0 #e6007e, 0.09em 0.09em 0 #120414;
 }
 .channel span { font-size: 0.55em; margin-left: 0.15em; vertical-align: super; }
 
