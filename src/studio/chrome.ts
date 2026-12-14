@@ -1,19 +1,31 @@
 // Everything around the stage: scoreboard, ticker, countdown and ΕΚΤΑΚΤΟ banners.
 import { tick } from "../audio/sfx";
+import { rng } from "../random";
+import { safeHeadlines } from "../show/bank/ticker";
 import type { ShowState } from "../show/types";
 import { serverNow } from "../sync/db";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel) as T;
 
-/** Original, made-up headlines for the ticker (no real people). */
-const DEFAULT_TICKER = [
-  "Σάλος στο πάνελ: ο καφές κρύωσε on air",
-  "Αποκλειστικό: η ομάδα που χάνει κατηγορεί τον διαιτητή",
-  "Στο επόμενο: οι κριτές εξηγούν γιατί όλα ήταν σκηνοθετημένα",
-  "Ψηφίστε τώρα με SMS στο 19ΚΑΤΙ (δεν υπάρχει)",
-  "Καιρός: συννεφιά στο στούντιο, καταιγίδα ατακών",
-  "Έκτακτο: η μουσική επένδυση έφτασε τα 4 λεπτά δράματος",
-].join("   ★   ");
+/** Keys of tonight's questions, so the ticker never gives an answer away. */
+function usedKeys(state: ShowState | null): Set<string> {
+  const keys = new Set<string>();
+  for (const step of state?.steps ?? []) {
+    if (step.kind === "ask") keys.add(`${step.round === "duel" ? "choice" : step.round}:${step.id}`);
+  }
+  return keys;
+}
+
+/** Same mix for the whole show (seeded by its id), different from show to show. */
+function mixed(lines: string[], seed: string): string[] {
+  const rand = rng([...seed].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7));
+  const out = [...lines];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
 
 let shownScores: [number, number] | null = null;
 
@@ -46,9 +58,12 @@ export function renderScoreboard(state: ShowState | null): void {
   [0, 1].forEach((i) => $(`.team.t${i}`).classList.toggle("on-turn", Boolean(turnOn && state?.turn === i)));
 }
 
-export function renderTicker(text: string | undefined): void {
+/** The host's own text if set, otherwise real TV-history headlines that spoil nothing. */
+export function renderTicker(state: ShowState | null): void {
   const el = $("#ticker-text");
-  const value = text?.trim() || DEFAULT_TICKER;
+  const own = state?.ticker?.trim();
+  const value =
+    own || mixed(safeHeadlines(usedKeys(state)), state?.id ?? "tras").join("   ★   ") || "ΤΡΑΣ ΣΟΟΥ: ζωντανά, απόψε";
   if (el.dataset.value === value) return;
   el.dataset.value = value;
   el.textContent = `${value}   ★   ${value}`;

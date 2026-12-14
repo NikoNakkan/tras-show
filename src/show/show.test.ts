@@ -81,3 +81,22 @@ describe("flow", () => {
     expect(positionInRound(s.steps, first)).toEqual({ n: 1, of: SIZES.finish });
   });
 });
+
+describe("ticker", () => {
+  it("never shows a headline that gives away tonight's questions", async () => {
+    const { HEADLINES, safeHeadlines } = await import("./bank/ticker");
+    for (let seed = 1; seed < 30; seed++) {
+      const steps = planShow(rng(seed));
+      const used = new Set(asks(steps).map((s) => `${s.round === "duel" ? "choice" : s.round}:${s.id}`));
+      const shown = safeHeadlines(used);
+      for (const h of HEADLINES) if (h.spoils.some((k) => used.has(k))) expect(shown).not.toContain(h.text);
+      expect(shown.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("only refers to questions that exist", async () => {
+    const { HEADLINES } = await import("./bank/ticker");
+    const keys = new Set([...FINISH.map((q) => `finish:${q.id}`), ...CHOICE.map((q) => `choice:${q.id}`), ...ORDER.map((q) => `order:${q.id}`)]);
+    for (const h of HEADLINES) for (const k of h.spoils) expect(keys.has(k), k).toBe(true);
+  });
+});

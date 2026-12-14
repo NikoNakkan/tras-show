@@ -41,7 +41,7 @@ function render(state: ShowState | null): void {
     renderStage($("#stage"), state); // scores can still change on the final card
   }
   renderScoreboard(state);
-  renderTicker(state?.ticker);
+  renderTicker(state);
   const ends = state?.timerEnds ?? 0;
   if (ends !== timerShown) {
     timerShown = ends;
