@@ -1,6 +1,42 @@
-/* Luben TV clippings, thrown all over the studio wall. */
+/* Trash-TV wall: glitchy static, cut-out faces, Luben TV clippings and retro TV sets. */
 .collage { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; transition: opacity 0.6s, filter 0.6s; }
 body.collage-calm .collage { opacity: 0.13; filter: grayscale(1) blur(1px); }
+
+/* Green/orange VHS static, like a dead channel on an old set. */
+.collage::before {
+  content: ""; position: absolute; inset: -20%; opacity: 0.42;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, #9be22b 0 7px, #f08a1c 7px 11px, #e8d21d 11px 19px, #3fa83a 19px 23px, #d9471b 23px 29px);
+  mix-blend-mode: screen;
+  animation: static-jitter 0.35s steps(3) infinite, static-hue 9s linear infinite;
+}
+@keyframes static-jitter { 33% { transform: translate(-3%, 2%) skewX(4deg); } 66% { transform: translate(2%, -3%) skewX(-3deg); } }
+@keyframes static-hue { to { filter: hue-rotate(360deg); } }
+
+/* Cut-out people: no frame, thick white sticker edge and a hard shadow. */
+.clip.cutout { box-shadow: none; }
+.clip.cutout img {
+  aspect-ratio: auto; object-fit: contain;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0.6vw 0.8vh 0 rgba(20, 0, 40, 0.75)) saturate(1.35) contrast(1.1);
+}
+.clip.cutout.flip img { transform: scaleX(-1); }
+
+/* Retro TV set showing a Luben clip. */
+.clip.tv {
+  padding: 1.1vw 4.4vw 1.1vw 1.1vw; border-radius: 1.2vw;
+  background: linear-gradient(160deg, #8a8f96, #3a3d42 60%, #222);
+  box-shadow: inset 0 0 0 0.3vw #555, 0 1.4vh 3vh rgba(0, 0, 0, 0.6);
+}
+.clip.tv img { border-radius: 1.4vw / 2vw; filter: saturate(1.6) contrast(1.2); }
+.clip.tv::before {
+  content: ""; position: absolute; right: 1.2vw; top: 22%; width: 2vw; height: 2vw; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ddd, #555); box-shadow: 0 3.2vw 0 #666;
+}
+.clip.tv::after {
+  content: ""; position: absolute; left: 30%; top: -3.4vw; width: 40%; height: 3.4vw;
+  border-left: 0.3vw solid #333; border-right: 0.3vw solid #333; transform: perspective(8vw) rotateX(-30deg);
+}
 
 .clip {
   position: absolute;
@@ -45,4 +81,4 @@ body.collage-calm .collage { opacity: 0.13; filter: grayscale(1) blur(1px); }
 @keyframes wobble { to { transform: rotate(calc(var(--r) * -0.6)) translateY(-1.2vh) scale(1.03); } }
 @keyframes slam { from { transform: rotate(calc(var(--r) * 3)) scale(2.6); opacity: 0; } to { transform: rotate(var(--r)) scale(1); opacity: 1; } }
 
-@media (prefers-reduced-motion: reduce) { .clip, .clip.slam { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .clip, .clip.slam, .collage::before { animation: none; } }

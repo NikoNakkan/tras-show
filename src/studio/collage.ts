@@ -1,10 +1,12 @@
-// A chaotic wall of Luben TV clippings behind the studio: loud between questions,
-// faded right back while a question is on screen so it never gets in the way.
+// A chaotic trash-TV wall behind the studio: cut-out faces, Luben TV clippings and
+// retro TV sets over glitchy static. Loud between questions, faded right back while
+// a question is on screen so it never gets in the way.
 import type { ShowState } from "../show/types";
 import { usedKeys } from "./chrome";
 import { lubenPictures } from "./luben";
 
-const MAX_ON_WALL = 18;
+const MAX_ON_WALL = 20;
+const CUTOUTS = Array.from({ length: 15 }, (_, i) => `${import.meta.env.BASE_URL}trash/${i + 1}.webp`);
 const NEW_EVERY_MS = 2600;
 const STICKERS = ["ΣΑΛΟΣ", "LOL", "ΘΡΥΛΟΣ", "ΧΑΧΑΧΑ", "ΚΡΙΝΤΖ", "ΕΚΤΑΚΤΟ", "😂", "💀", "🔥", "ΑΠΟΚΛΕΙΣΤΙΚΟ", "ΤΙ ΕΙΔΑ", "ΑΙΣΧΟΣ"];
 const LOOKS = ["polaroid", "tape", "crt", "torn", "plain"];
@@ -22,15 +24,38 @@ function next(): string | undefined {
   return queue.pop();
 }
 
+let cutQueue: string[] = [];
+function nextCutout(): string {
+  if (!cutQueue.length) cutQueue = [...CUTOUTS].sort(() => Math.random() - 0.5);
+  return cutQueue.pop() as string;
+}
+
+/** A cut-out person with a white sticker outline, often rising from the bottom edge. */
+function cutout(el: HTMLElement): string {
+  el.className = `clip cutout${Math.random() < 0.3 ? " flip" : ""}`;
+  const fromBottom = Math.random() < 0.45;
+  el.style.setProperty("--x", `${between(-6, 84)}vw`);
+  el.style.setProperty("--y", fromBottom ? `${between(52, 66)}vh` : `${between(4, 60)}vh`);
+  el.style.setProperty("--w", `${between(14, 26)}vw`);
+  el.style.setProperty("--r", `${between(-14, 14)}deg`);
+  return nextCutout();
+}
+
 function clip(slam: boolean): void {
-  const src = next();
-  if (!wall || !src) return;
   const el = document.createElement("figure");
-  el.className = `clip ${pick(LOOKS)}${slam ? " slam" : ""}`;
-  el.style.setProperty("--x", `${between(-4, 86)}vw`);
-  el.style.setProperty("--y", `${between(6, 74)}vh`);
-  el.style.setProperty("--w", `${between(13, 27)}vw`);
-  el.style.setProperty("--r", `${between(-22, 22)}deg`);
+  const roll = Math.random();
+  let src: string | undefined;
+  if (roll < 0.55) src = cutout(el);
+  else {
+    src = next();
+    el.className = `clip ${roll < 0.72 ? "tv" : pick(LOOKS)}`;
+    el.style.setProperty("--x", `${between(-4, 86)}vw`);
+    el.style.setProperty("--y", `${between(6, 74)}vh`);
+    el.style.setProperty("--w", `${between(13, 25)}vw`);
+    el.style.setProperty("--r", `${between(-22, 22)}deg`);
+  }
+  if (!wall || !src) return;
+  if (slam) el.classList.add("slam");
   el.style.setProperty("--d", `${between(5, 11)}s`);
   const img = new Image();
   img.alt = "";
@@ -38,16 +63,16 @@ function clip(slam: boolean): void {
   img.referrerPolicy = "no-referrer";
   // Missing frames come back as YouTube's tiny grey placeholder: drop those too.
   img.onerror = () => el.remove();
-  img.onload = () => img.naturalWidth < 200 && el.remove();
+  img.onload = () => img.naturalWidth < 150 && el.remove();
   img.src = src;
   el.append(img);
-  if (Math.random() < 0.35) {
+  if (Math.random() < 0.3) {
     const tag = document.createElement("figcaption");
     tag.textContent = pick(STICKERS);
     tag.style.setProperty("--tr", `${between(-18, 18)}deg`);
     el.append(tag);
   }
-  if (Math.random() < 0.2) el.classList.add("circled");
+  if (!el.classList.contains("cutout") && Math.random() < 0.2) el.classList.add("circled");
   wall.append(el);
   while (wall.children.length > MAX_ON_WALL) wall.firstElementChild?.remove();
 }
@@ -57,7 +82,7 @@ export function startCollage(): void {
   wall = document.querySelector<HTMLElement>("#collage");
   if (!wall) return;
   pool = lubenPictures(new Set());
-  for (let i = 0; i < 12; i++) clip(false);
+  for (let i = 0; i < 14; i++) clip(false);
   window.setInterval(() => clip(true), NEW_EVERY_MS);
 }
 
