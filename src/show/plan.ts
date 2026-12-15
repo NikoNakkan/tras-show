@@ -32,8 +32,8 @@ const ask = (round: Round, id: string, team: TeamIndex, rand: () => number): Ste
 });
 
 /**
- * A fresh show: team 0 plays finish → choice → order, then team 1 plays the same rounds with
- * different questions and has to beat team 0's score. Answers are shuffled.
+ * A fresh show: in every round (finish → choice → order) team 0 plays its questions, then team 1
+ * plays different ones, chasing team 0's running total. Answers are shuffled.
  * `excluded` = question keys ("finish:id", "choice:qN", "order:id") the host doesn't want (removed moments).
  */
 export function planShow(rand = Math.random, excluded: ReadonlySet<string> = new Set()): Step[] {
@@ -44,14 +44,16 @@ export function planShow(rand = Math.random, excluded: ReadonlySet<string> = new
     choice: draw(CHOICE, "choice", SIZES.choice),
     order: draw(ORDER, "order", SIZES.order),
   };
-  const half = (team: TeamIndex): Step[] => [
+  const turn = (round: "finish" | "choice" | "order", team: TeamIndex): Step[] => [
     { kind: "half", team },
-    ...(["finish", "choice", "order"] as const).flatMap((round): Step[] => [
-      { kind: "intro", round, team },
-      ...pools[round].slice(team * SIZES[round], (team + 1) * SIZES[round]).map((q) => ask(round, q.id, team, rand)),
-    ]),
+    ...pools[round].slice(team * SIZES[round], (team + 1) * SIZES[round]).map((q) => ask(round, q.id, team, rand)),
   ];
-  return [{ kind: "title" }, ...half(0), ...half(1), { kind: "final" }];
+  const rounds = (["finish", "choice", "order"] as const).flatMap((round): Step[] => [
+    { kind: "intro", round },
+    ...turn(round, 0),
+    ...turn(round, 1),
+  ]);
+  return [{ kind: "title" }, ...rounds, { kind: "final" }];
 }
 
 export function newShow(teamNames: [string, string], rand = Math.random, excluded: ReadonlySet<string> = new Set()): ShowState {

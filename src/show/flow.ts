@@ -8,11 +8,16 @@ export function stagesOf(state: ShowState, index = state.index): Stage[] {
   return step.round === "finish" ? ["ask", "hint", "reveal"] : ["ask", "reveal"];
 }
 
-/** Whose half a step is in. Older shows (no `team` on steps) alternated within each round. */
+/** Whose turn a step is. Older shows (no `team` on steps) alternated within each round. */
 function turnFor(state: ShowState, index: number): number {
   const step = state.steps[index];
   if (step && "team" in step && step.team !== undefined) return step.team;
   if (step?.kind === "final") return state.turn;
+  if (state.steps.some((s) => s.kind === "half")) {
+    // A round card: the team that plays next.
+    const ahead = state.steps.slice(index).find((s) => "team" in s && s.team !== undefined);
+    return ahead && "team" in ahead ? (ahead.team ?? 0) : 0;
+  }
   let n = 0;
   for (let i = index - 1; i >= 0 && state.steps[i].kind === "ask"; i--) n++;
   return n % 2;

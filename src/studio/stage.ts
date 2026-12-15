@@ -14,17 +14,17 @@ function titleCard(): string {
     </div>`;
 }
 
-/** Opens each team's half. The second one shows the score to beat. */
+/** Opens each team's turn in a round. Team 1's card shows the score to beat. */
 function halfCard(step: Extract<Step, { kind: "half" }>, state: ShowState): string {
   const team = state.teams[step.team];
   const first = state.teams[0];
   const goal =
     step.team === 0
-      ? `<p class="rules">Παίζει πρώτη. Ό,τι μαζέψει γίνεται ο στόχος.</p>`
-      : `<p class="rules">Για να κερδίσει πρέπει να ξεπεράσει τους</p><p class="target-score">${first.score}</p><p class="points">πόντους της ομάδας «${esc(first.name)}»</p>`;
+      ? `<p class="rules">Παίζει πρώτη. Ό,τι μαζεύει γίνεται ο στόχος.</p>`
+      : `<p class="rules">Πρέπει να ξεπεράσει τους</p><p class="target-score">${first.score}</p><p class="points">πόντους της ομάδας «${esc(first.name)}»</p>`;
   return `
     <div class="intro-card half-card t${step.team}">
-      <div class="breaking">${step.team === 0 ? "ΠΡΩΤΗ ΣΤΟ ΠΛΑΤΟ" : "ΤΩΡΑ ΠΑΙΖΕΙ"}</div>
+      <div class="breaking">${step.team === 0 ? "ΣΕΙΡΑ ΣΟΥ" : "ΤΩΡΑ ΠΑΙΖΕΙ"}</div>
       <h1>${esc(team?.name ?? "")}</h1>
       ${goal}
     </div>`;

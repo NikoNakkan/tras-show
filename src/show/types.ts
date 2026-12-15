@@ -37,8 +37,8 @@ export interface OrderEntry {
 }
 
 /**
- * A show is two halves: team 0 plays all its rounds, then team 1 plays its own questions and
- * must beat team 0's score. `team` = whose half a step belongs to (absent in older shows).
+ * In every round team 0 plays first ("half" card + its questions), then team 1 plays its own
+ * questions chasing team 0's total. `team` = whose turn a step is (absent in older shows).
  */
 export type Step =
   | { kind: "title" }
@@ -61,7 +61,7 @@ export interface ShowState {
   steps: Step[];
   index: number;
   stage: Stage;
-  /** Whose half it is (0 or 1). */
+  /** Whose turn it is (0 or 1). */
   turn: number;
   /** Server-time ms when the on-screen countdown ends, or 0 for none. */
   timerEnds: number;

@@ -26,7 +26,7 @@ export function cueHtml(state: ShowState): string {
     if (step?.kind === "half") {
       const name = esc(state.teams[step.team]?.name ?? "");
       return step.team === 0
-        ? `<p class="big">Παίζει πρώτη η <b>${name}</b>. Το σκορ της γίνεται ο στόχος.</p>`
+        ? `<p class="big">Παίζει η <b>${name}</b>. Το σκορ της είναι ο στόχος.</p>`
         : `<p class="big">Παίζει η <b>${name}</b>. Στόχος: πάνω από <b>${state.teams[0].score}</b> πόντους.</p>`;
     }
     if (step?.kind === "intro") return `<p class="big">${esc(ROUNDS[step.round].rules)}</p>`;

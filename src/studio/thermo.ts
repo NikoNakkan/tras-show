@@ -1,11 +1,11 @@
-// Top-right thermometer for the second half: team 0's score is the target line, team 1's
-// column rises towards it. Shown from team 1's opening card through to the final.
+// Top-right thermometer: team 0's total is the target line, team 1's column rises towards it.
+// Shown from team 1's first turn through to the final.
 import type { ShowState } from "../show/types";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel) as T;
 let shown: [number, number] | null = null;
 
-/** True once the show has reached team 1's half (or the final after it). */
+/** True once team 1 has had its first turn (and from then on, final included). */
 function secondHalf(state: ShowState | null): boolean {
   if (!state) return false;
   const start = state.steps.findIndex((s) => s.kind === "half" && s.team === 1);
