@@ -100,7 +100,7 @@ describe("flow", () => {
     expect([s.steps[s.index].kind, s.turn]).toEqual(["intro", 0]);
     const before = { ...s };
     const b = back(go(s));
-    expect(b).toEqual({ index: before.index, stage: before.stage, turn: before.turn, timerEnds: 0 });
+    expect(b).toMatchObject({ index: before.index, stage: before.stage, turn: before.turn, timerEnds: 0 });
   });
 
   it("stops at the final step and reports round positions", () => {

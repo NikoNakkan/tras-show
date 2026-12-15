@@ -23,7 +23,7 @@ function turnFor(state: ShowState, index: number): number {
   return n % 2;
 }
 
-export type Patch = Pick<ShowState, "index" | "stage" | "turn" | "timerEnds">;
+export type Patch = Pick<ShowState, "index" | "stage" | "turn" | "timerEnds"> & { picked?: null; award?: null };
 
 export function next(state: ShowState): Patch | null {
   const stages = stagesOf(state);
@@ -33,7 +33,7 @@ export function next(state: ShowState): Patch | null {
   }
   if (state.index >= state.steps.length - 1) return null;
   const index = state.index + 1;
-  return { index, stage: "ask", turn: turnFor(state, index), timerEnds: 0 };
+  return { index, stage: "ask", turn: turnFor(state, index), timerEnds: 0, picked: null, award: null };
 }
 
 export function back(state: ShowState): Patch | null {
@@ -43,7 +43,7 @@ export function back(state: ShowState): Patch | null {
   if (state.index === 0) return null;
   const index = state.index - 1;
   const prev = stagesOf(state, index);
-  return { index, stage: prev[prev.length - 1], turn: turnFor(state, index), timerEnds: 0 };
+  return { index, stage: prev[prev.length - 1], turn: turnFor(state, index), timerEnds: 0, picked: null, award: null };
 }
 
 /** Label for the Ρεζί's big button, so the host always knows what ▶ will do. */

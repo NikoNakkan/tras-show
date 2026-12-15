@@ -3,11 +3,13 @@ import "./rezi.css";
 import { requirePin } from "../admin/gate";
 import { back, next, nextLabel } from "../show/flow";
 import { hiddenKeys } from "../show/bank/ticker";
-import { newShow, ROUNDS } from "../show/plan";
+import { newShow } from "../show/plan";
+import { pointsText } from "../show/score";
 import { createShowStore, type ShowStore } from "../show/store";
 import type { ShowState } from "../show/types";
 import { serverNow } from "../sync/db";
 import type { CueKind } from "../sync/types";
+import { renderAnswers } from "./answer";
 import { cueHtml, whereText } from "./cue";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel) as T;
@@ -34,9 +36,10 @@ function render(): void {
   $<HTMLButtonElement>("#back").disabled = !s || !back(s);
   $("#where").textContent = s ? whereText(s) : "Καμία εκπομπή ακόμα.";
   $("#cue").innerHTML = s ? cueHtml(s) : "";
+  renderAnswers($("#answer"), store, s);
   const step = s?.steps[s.index];
   const asking = step?.kind === "ask";
-  $("#points-hint").textContent = asking ? `Πόντοι: ${ROUNDS[step.round].points}` : "";
+  $("#points-hint").textContent = asking && s ? `Πόντοι: ${pointsText(step.round, s.steps)} · τα κουμπιά είναι για διορθώσεις` : "";
   document.querySelectorAll<HTMLElement>(".team-pad").forEach((pad) => {
     const i = Number(pad.dataset.team);
     const team = s?.teams[i];

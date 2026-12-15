@@ -66,4 +66,8 @@ export interface ShowState {
   /** Server-time ms when the on-screen countdown ends, or 0 for none. */
   timerEnds: number;
   ticker: string;
+  /** The team's answer for the step on air (option positions), once the host taps it. */
+  picked?: number[] | null;
+  /** Points that answer earned, so the host can undo it. */
+  award?: number | null;
 }

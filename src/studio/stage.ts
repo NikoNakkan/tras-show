@@ -1,5 +1,6 @@
 // The big middle of the studio screen: what's on air for the current step and stage.
 import { choiceItem, finishItem, options, orderItem, ROUNDS, type AskStep } from "../show/plan";
+import { pointsText } from "../show/score";
 import type { ShowState, Step } from "../show/types";
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -30,7 +31,7 @@ function halfCard(step: Extract<Step, { kind: "half" }>, state: ShowState): stri
     </div>`;
 }
 
-function introCard(step: Extract<Step, { kind: "intro" }>): string {
+function introCard(step: Extract<Step, { kind: "intro" }>, steps: readonly Step[]): string {
   const r = ROUNDS[step.round];
   const title = step.round === "duel" ? `${r.title} ${step.duel ?? ""}` : r.title;
   return `
@@ -38,16 +39,16 @@ function introCard(step: Extract<Step, { kind: "intro" }>): string {
       <div class="breaking">ΕΚΤΑΚΤΟ</div>
       <h1>${step.round === "duel" ? "⚔️ " : ""}${esc(title)}</h1>
       <p class="rules">${esc(r.rules)}</p>
-      <p class="points">${esc(r.points)}</p>
+      <p class="points${pointsText(step.round, steps).startsWith("ΔΙΠΛΟΙ") ? " double" : ""}">${esc(step.round === "duel" ? r.points : pointsText(step.round, steps))}</p>
     </div>`;
 }
 
-function optionGrid(step: AskStep, reveal: boolean): string {
+function optionGrid(step: AskStep, reveal: boolean, picked: readonly number[] = []): string {
   const { texts, correct } = options(step);
   return `<ol class="options ${reveal ? "revealed" : ""}">${texts
     .map(
       (t, i) =>
-        `<li class="${reveal && i === correct ? "right" : ""}"><b>${LETTERS[i]}</b><span>${esc(t)}</span></li>`,
+        `<li class="${reveal && i === correct ? "right" : reveal && picked.includes(i) ? "wrong" : ""}"><b>${LETTERS[i]}</b><span>${esc(t)}</span></li>`,
     )
     .join("")}</ol>`;
 }
@@ -67,13 +68,13 @@ function askCard(step: AskStep, state: ShowState): string {
     const ending = reveal
       ? `<p class="ending">…${esc(finish.end)}</p><p class="who">${esc(finish.who)}</p>`
       : "";
-    const grid = state.stage === "ask" ? "" : optionGrid(step, reveal);
+    const grid = state.stage === "ask" ? "" : optionGrid(step, reveal, state.picked ?? []);
     return `${head}<blockquote class="quote">«${esc(finish.start)}»</blockquote>${ending}${grid}`;
   }
   const choice = choiceItem(step);
   if (choice) {
     const fact = reveal ? `<p class="fact">💡 ${esc(choice.fact)}</p>` : "";
-    return `${head}<h1 class="question">${esc(choice.q)}</h1>${optionGrid(step, reveal)}${fact}`;
+    return `${head}<h1 class="question">${esc(choice.q)}</h1>${optionGrid(step, reveal, state.picked ?? [])}${fact}`;
   }
   const order = orderItem(step);
   if (order) {
@@ -121,7 +122,7 @@ export function renderStage(root: HTMLElement, state: ShowState | null): void {
   const step = state?.steps[state.index];
   let html = titleCard();
   if (state && step?.kind === "half") html = halfCard(step, state);
-  else if (state && step?.kind === "intro") html = introCard(step);
+  else if (state && step?.kind === "intro") html = introCard(step, state.steps);
   else if (state && step?.kind === "ask") html = askCard(step, state);
   else if (state && step?.kind === "final") html = finalCard(state);
   root.innerHTML = `<div class="card-wrap ${step?.kind ?? "title"} stage-${state?.stage ?? "ask"}">${html}</div>`;

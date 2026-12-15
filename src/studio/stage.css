@@ -91,6 +91,8 @@
 .confetti i { position: absolute; top: -5vh; height: 18px; background: hsl(var(--hue), 95%, 60%); animation: fall 3s linear infinite; }
 @keyframes fall { to { transform: translateY(112vh) rotate(var(--spin)); } }
 
+.options.revealed li.wrong { opacity: 0.85; transform: none; background: linear-gradient(90deg, #8a0d1f, #ff2a2a); box-shadow: 0 0 0 4px #fff; }
+.points.double { background: var(--red); color: #fff; animation: bump 0.8s infinite; }
 @media (max-width: 700px) { .options { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .rays, .logo, .confetti i, .ticker-text { animation: none; } }
 

@@ -42,9 +42,20 @@ input { min-width: 0; flex: 1; padding: 12px; border-radius: 12px; border: 1px s
 .cue .big { font-size: 1.15rem; font-weight: 800; }
 .cue .turn { color: var(--muted); }
 .cue .turn b { color: var(--ink); }
-.cue .answer { padding: 8px 10px; border-radius: 10px; background: rgba(46, 232, 122, 0.14); border: 1px solid rgba(46, 232, 122, 0.5); font-weight: 800; }
-.cue .answer i { color: var(--muted); font-style: normal; }
 .cue .small { color: var(--muted); font-size: 0.9rem; }
+/* Answer pad: the options as the players see them. */
+.answer-pad { display: grid; gap: 8px; }
+.answer-pad p { margin: 0; }
+.answer-pad .small { color: var(--muted); font-size: 0.9rem; }
+.answers { display: grid; gap: 8px; }
+.answers button { display: flex; align-items: center; gap: 10px; padding: 14px 12px; text-align: left; font-size: 1.05rem; background: #3a1d4f; border: 2px solid var(--line); }
+.answers button b { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--gold); color: #1a0628; }
+.answers button.chosen { opacity: 1; border-color: var(--gold); background: #4d2a10; }
+.answer-pad .row button { flex: 1; }
+.verdict { padding: 12px; border-radius: 12px; font-weight: 900; font-size: 1.15rem; }
+.verdict.ok { background: rgba(46, 232, 122, 0.18); border: 2px solid var(--green); }
+.verdict.part { background: rgba(255, 210, 63, 0.16); border: 2px solid var(--gold); }
+.verdict.bad, .verdict.none { background: rgba(255, 60, 60, 0.16); border: 2px solid #ff5a5a; }
 .controls { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
 .controls.small { grid-template-columns: repeat(3, 1fr); }
 .primary { padding: 18px; font-size: 1.25rem; background: linear-gradient(90deg, var(--pink), #b5006b); box-shadow: 0 0 20px rgba(255, 45, 149, 0.35); }

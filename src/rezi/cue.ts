@@ -1,9 +1,9 @@
-// The host's cue card: what's on the studio screen right now, WITH the answer.
-import { choiceItem, finishItem, options, orderItem, positionInRound, ROUNDS } from "../show/plan";
+// The host's cue card: what's on the studio screen right now. It never shows the answer:
+// the host taps what the team said on the answer pad and the show judges it.
+import { choiceItem, finishItem, orderItem, positionInRound, ROUNDS } from "../show/plan";
 import type { ShowState } from "../show/types";
 import { esc } from "../studio/stage";
 
-const LETTERS = ["Α", "Β", "Γ", "Δ"];
 const STAGE_LABEL = { ask: "Ερώτηση στον αέρα", hint: "Φαίνονται οι 4 επιλογές", reveal: "Αποκαλύφθηκε" } as const;
 
 export function whereText(state: ShowState): string {
@@ -36,22 +36,13 @@ export function cueHtml(state: ShowState): string {
   const turn = step.round === "duel" ? "⚔️ Μονομαχία: όποιος φωνάξει πρώτος" : `Παίζει: <b>${esc(state.teams[state.turn]?.name ?? "")}</b>${state.turn === 1 ? ` · στόχος ${state.teams[0].score + 1}+` : ""}`;
   const finish = finishItem(step);
   if (finish) {
-    return `<p class="turn">${turn}</p><p class="big">«${esc(finish.start)}»</p>
-      <p class="answer">✅ ${esc(finish.end)}</p><p class="small">${esc(finish.who)}</p>`;
+    return `<p class="turn">${turn}</p><p class="big">«${esc(finish.start)}…»</p>`;
   }
   const choice = choiceItem(step);
   if (choice) {
-    const { correct } = options(step);
-    return `<p class="turn">${turn}</p><p class="big">${esc(choice.q)}</p>
-      <p class="answer">✅ ${LETTERS[correct]}: ${esc(choice.a[0])}</p>`;
+    return `<p class="turn">${turn}</p><p class="big">${esc(choice.q)}</p>`;
   }
   const order = orderItem(step);
-  if (order) {
-    const { texts } = options(step);
-    const list = order.entries
-      .map((e) => `${LETTERS[texts.indexOf(e.label)]} ${esc(e.label)} <i>(${esc(e.when)})</i>`)
-      .join("<br />");
-    return `<p class="turn">${turn}</p><p class="answer">✅ Σωστή σειρά:<br />${list}</p>`;
-  }
+  if (order) return `<p class="turn">${turn}</p><p class="big">Από το παλαιότερο στο νεότερο</p>`;
   return "";
 }
