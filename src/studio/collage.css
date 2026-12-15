@@ -30,15 +30,7 @@
 @keyframes clip-talk { to { transform: scaleY(1.05) scaleX(0.985) translateY(-0.4vh); } }
 @keyframes clip-slam { from { transform: scale(2.6); rotate: calc(var(--r) * 3); opacity: 0; } }
 
-/* Sticker on a face. */
-.clip figcaption {
-  position: absolute; left: 50%; top: 6%; translate: -50% 0; rotate: var(--tr);
-  padding: 0.15em 0.5em; border: 3px solid #120414; border-radius: 6px;
-  background: #ffe100; color: #120414; font-weight: 900; font-size: clamp(0.9rem, 1.8vw, 1.8rem); white-space: nowrap;
-  box-shadow: 4px 4px 0 #e6007e;
-}
-
-/* Questions: full chaos. Faces peek in from the edges, stickers flash, the static shakes. */
+/* Questions: full chaos. Faces peek in from the edges, the static shakes. */
 body.collage-chaos .collage::before { opacity: 0.6; animation-duration: 0.2s, 3s; }
 .clip.peek-left { animation-name: clip-slam, peek-left; }
 .clip.peek-right { animation-name: clip-slam, peek-right; }
@@ -46,15 +38,6 @@ body.collage-chaos .collage::before { opacity: 0.6; animation-duration: 0.2s, 3s
 @keyframes peek-left { 0%, 100% { transform: translateX(-35%); } 50% { transform: translateX(5%) rotate(6deg); } }
 @keyframes peek-right { 0%, 100% { transform: translateX(35%); } 50% { transform: translateX(-5%) rotate(-6deg); } }
 @keyframes peek-bottom { 0%, 100% { transform: translateY(30%); } 50% { transform: translateY(-6%); } }
-.flash-sticker {
-  position: absolute; left: var(--x); top: var(--y); z-index: 50; rotate: var(--r);
-  padding: 0.1em 0.45em; border: 0.08em solid #120414; border-radius: 0.15em;
-  background: #ff2896; color: #fff; font-weight: 900; font-style: italic; font-size: clamp(2rem, 6vw, 6rem);
-  -webkit-text-stroke: 0.03em #120414; paint-order: stroke fill; box-shadow: 0.08em 0.08em 0 #ffe100;
-  animation: flash-in 1.6s cubic-bezier(.3, 1.6, .5, 1) both;
-}
-@keyframes flash-in { 0% { transform: scale(3); opacity: 0; } 15% { transform: scale(1); opacity: 1; } 75% { opacity: 1; } 100% { transform: scale(0.8); opacity: 0; } }
-
 /* The question itself sits on a solid panel with chasing marquee lights, so it stays readable. */
 body.collage-chaos .card-wrap.ask {
   position: relative; padding: 2.6vh 2.6vw; border-radius: 2vw;
@@ -69,4 +52,4 @@ body.collage-chaos .stage-hint .card-wrap.ask, body.collage-chaos .stage-reveal 
 }
 @keyframes card-jolt { 0%, 92%, 100% { rotate: 0deg; } 94% { rotate: -1.2deg; } 96% { rotate: 1deg; } 98% { rotate: -0.5deg; } }
 
-@media (prefers-reduced-motion: reduce) { .clip, .clip img, .clip.slam, .collage::before, .flash-sticker, body.collage-chaos .card-wrap.ask { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .clip, .clip img, .clip.slam, .collage::before, body.collage-chaos .card-wrap.ask { animation: none; } }

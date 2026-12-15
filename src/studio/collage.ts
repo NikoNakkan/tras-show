@@ -1,6 +1,6 @@
 // A chaotic trash-TV wall behind the studio: cut-out faces over glitchy static.
 // On round and team cards faces slam onto the wall; while a question is up it goes
-// into full chaos: faster, more faces, peeking in from the edges, flashing stickers.
+// into full chaos: faster, more faces, peeking in from the edges.
 // Faces dropped on the «Φάτσες» page never appear.
 import type { ShowState } from "../show/types";
 import { FACE_COUNT, faceId, faceUrl } from "../show/bank/faces";
@@ -9,7 +9,6 @@ const TICK_MS = 650;
 const CALM_EVERY = 4; // ticks between new faces outside questions
 const MAX_ON_WALL = 20;
 const MAX_IN_CHAOS = 30;
-const STICKERS = ["ΣΑΛΟΣ", "LOL", "ΘΡΥΛΟΣ", "ΧΑΧΑΧΑ", "ΚΡΙΝΤΖ", "ΕΚΤΑΚΤΟ", "😂", "💀", "🔥", "ΑΠΟΚΛΕΙΣΤΙΚΟ", "ΤΙ ΕΙΔΑ", "ΑΙΣΧΟΣ", "ΩΧ", "ΣΚΑΝΔΑΛΟ", "ΝΤΡΟΠΗ", "😱"];
 
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -73,37 +72,16 @@ function clip(slam: boolean): void {
   img.onerror = () => el.remove();
   img.src = faceUrl(n);
   el.append(img);
-  if (Math.random() < (wild ? 0.5 : 0.3)) {
-    const tag = document.createElement("figcaption");
-    tag.textContent = pick(STICKERS);
-    tag.style.setProperty("--tr", `${between(-18, 18)}deg`);
-    el.append(tag);
-  }
   wall.append(el);
   const max = wild ? MAX_IN_CHAOS : MAX_ON_WALL;
   while (wall.querySelectorAll(".clip").length > max) wall.querySelector(".clip")?.remove();
 }
 
-/** A big sticker that flashes across the screen during questions. */
-function flash(): void {
-  if (!wall) return;
-  const el = document.createElement("div");
-  el.className = "flash-sticker";
-  el.textContent = pick(STICKERS);
-  el.style.setProperty("--x", `${between(2, 80)}vw`);
-  el.style.setProperty("--y", `${between(10, 75)}vh`);
-  el.style.setProperty("--r", `${between(-25, 25)}deg`);
-  el.addEventListener("animationend", () => el.remove());
-  wall.append(el);
-}
-
 function tick(): void {
   if (document.body.classList.contains("poster")) return;
   ticks++;
-  if (chaos()) {
-    clip(true);
-    if (ticks % 3 === 0) flash();
-  } else if (ticks % CALM_EVERY === 0) clip(true);
+  if (chaos()) clip(true);
+  else if (ticks % CALM_EVERY === 0) clip(true);
 }
 
 /** Call once at start-up. */
