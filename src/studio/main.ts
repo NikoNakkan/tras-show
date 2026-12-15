@@ -3,6 +3,7 @@ import "./studio.css";
 import "./stage.css";
 import "./thermo.css";
 import "./collage.css";
+import "./crowd.css";
 import { unlock } from "../audio/engine";
 import { applause, airhorn, boo, buzzer, ding, drumroll, fanfare, whoosh } from "../audio/sfx";
 import { createShowStore } from "../show/store";
@@ -10,6 +11,7 @@ import type { ShowState } from "../show/types";
 import type { ShowEvent } from "../sync/types";
 import { renderScoreboard, renderTicker, renderTimer, showBanner } from "./chrome";
 import { renderCollage, setDroppedFaces, startCollage } from "./collage";
+import { renderCrowd, setCrowdDropped, startCrowd } from "./crowd";
 import { renderStage } from "./stage";
 import { renderThermo } from "./thermo";
 
@@ -51,6 +53,8 @@ function render(state: ShowState | null): void {
   renderScoreboard(state);
   renderThermo(state);
   renderCollage(state);
+  const kind = state?.steps[state.index]?.kind;
+  renderCrowd(!kind || kind === "title");
   renderTicker(state, hidden);
   const ends = state?.timerEnds ?? 0;
   if (ends !== timerShown) {
@@ -81,12 +85,14 @@ function offline(e: Error): void {
 
 function init(): void {
   startCollage();
+  startCrowd();
   render(null); // title card and ticker straight away, before the database answers
   store.onState(render, offline);
   store.onHidden((ids) => {
     hidden = ids;
     renderTicker(current, hidden);
     setDroppedFaces(hidden);
+    setCrowdDropped(hidden);
   });
   store.onEvent((e) => CUES[e.kind]?.(e));
   // Browsers only allow sound after a click: one click on the studio screen.
