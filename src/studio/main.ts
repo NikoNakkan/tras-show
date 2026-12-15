@@ -2,12 +2,14 @@
 import "./studio.css";
 import "./stage.css";
 import "./thermo.css";
+import "./collage.css";
 import { unlock } from "../audio/engine";
 import { applause, airhorn, boo, buzzer, ding, drumroll, fanfare, whoosh } from "../audio/sfx";
 import { createShowStore } from "../show/store";
 import type { ShowState } from "../show/types";
 import type { ShowEvent } from "../sync/types";
 import { renderScoreboard, renderTicker, renderTimer, showBanner } from "./chrome";
+import { renderCollage, startCollage } from "./collage";
 import { renderStage } from "./stage";
 import { renderThermo } from "./thermo";
 
@@ -48,6 +50,7 @@ function render(state: ShowState | null): void {
   }
   renderScoreboard(state);
   renderThermo(state);
+  renderCollage(state);
   renderTicker(state, hidden);
   const ends = state?.timerEnds ?? 0;
   if (ends !== timerShown) {
@@ -77,6 +80,7 @@ function offline(e: Error): void {
 }
 
 function init(): void {
+  startCollage();
   render(null); // title card and ticker straight away, before the database answers
   store.onState(render, offline);
   store.onHidden((ids) => {

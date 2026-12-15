@@ -8,7 +8,7 @@ import { serverNow } from "../sync/db";
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel) as T;
 
 /** Keys of tonight's questions, so the ticker never gives an answer away. */
-function usedKeys(state: ShowState | null): Set<string> {
+export function usedKeys(state: ShowState | null): Set<string> {
   const keys = new Set<string>();
   for (const step of state?.steps ?? []) {
     if (step.kind === "ask") keys.add(`${step.round === "duel" ? "choice" : step.round}:${step.id}`);

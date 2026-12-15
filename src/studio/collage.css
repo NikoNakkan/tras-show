@@ -1,0 +1,48 @@
+/* Luben TV clippings, thrown all over the studio wall. */
+.collage { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; transition: opacity 0.6s, filter 0.6s; }
+body.collage-calm .collage { opacity: 0.13; filter: grayscale(1) blur(1px); }
+
+.clip {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  margin: 0;
+  transform: rotate(var(--r));
+  animation: wobble var(--d) ease-in-out infinite alternate;
+  box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.55);
+}
+.clip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.clip.slam { animation: slam 0.35s cubic-bezier(.3, 1.6, .5, 1) both, wobble var(--d) ease-in-out 0.35s infinite alternate; }
+
+.clip.polaroid { background: #f4f1ea; padding: 0.6vw 0.6vw 2.4vw; }
+.clip.tape::before, .clip.tape::after {
+  content: ""; position: absolute; width: 32%; height: 2.4vh; background: rgba(255, 238, 170, 0.75); z-index: 1;
+}
+.clip.tape::before { top: -1.1vh; left: -6%; transform: rotate(-28deg); }
+.clip.tape::after { bottom: -1.1vh; right: -6%; transform: rotate(-28deg); }
+.clip.crt img { filter: saturate(2.2) contrast(1.3) hue-rotate(-12deg); }
+.clip.crt::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 2px, transparent 2px 4px);
+  mix-blend-mode: multiply;
+}
+.clip.torn img { clip-path: polygon(0 4%, 9% 0, 22% 5%, 37% 1%, 55% 6%, 71% 0, 88% 4%, 100% 1%, 98% 92%, 86% 100%, 70% 95%, 52% 100%, 33% 94%, 17% 100%, 3% 95%); }
+.clip.plain { outline: 0.4vw solid #fff; }
+
+.clip.circled::after {
+  content: ""; position: absolute; left: 18%; top: 14%; width: 46%; height: 52%;
+  border: 0.45vw solid #ff1f3d; border-radius: 50%; transform: rotate(-8deg);
+}
+
+.clip figcaption {
+  position: absolute; right: -6%; bottom: 8%; z-index: 2;
+  padding: 0.3em 0.6em; transform: rotate(var(--tr));
+  background: #ffe600; color: #1a0628; font: italic 900 clamp(0.8rem, 1.6vw, 1.6rem) "Noto Sans Display", sans-serif;
+  box-shadow: 0.25em 0.25em 0 #e6007e;
+}
+
+@keyframes wobble { to { transform: rotate(calc(var(--r) * -0.6)) translateY(-1.2vh) scale(1.03); } }
+@keyframes slam { from { transform: rotate(calc(var(--r) * 3)) scale(2.6); opacity: 0; } to { transform: rotate(var(--r)) scale(1); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) { .clip, .clip.slam { animation: none; } }
