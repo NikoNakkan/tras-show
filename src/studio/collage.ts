@@ -3,10 +3,10 @@
 // a question is on screen so it never gets in the way.
 import type { ShowState } from "../show/types";
 import { usedKeys } from "./chrome";
+import { FACE_COUNT, faceId, faceUrl } from "../show/bank/faces";
 import { lubenPictures } from "./luben";
 
 const MAX_ON_WALL = 20;
-const CUTOUTS = Array.from({ length: 15 }, (_, i) => `${import.meta.env.BASE_URL}trash/${i + 1}.webp`);
 const NEW_EVERY_MS = 2600;
 const STICKERS = ["ΣΑΛΟΣ", "LOL", "ΘΡΥΛΟΣ", "ΧΑΧΑΧΑ", "ΚΡΙΝΤΖ", "ΕΚΤΑΚΤΟ", "😂", "💀", "🔥", "ΑΠΟΚΛΕΙΣΤΙΚΟ", "ΤΙ ΕΙΔΑ", "ΑΙΣΧΟΣ"];
 const LOOKS = ["polaroid", "tape", "crt", "torn", "plain"];
@@ -24,14 +24,30 @@ function next(): string | undefined {
   return queue.pop();
 }
 
-let cutQueue: string[] = [];
-function nextCutout(): string {
-  if (!cutQueue.length) cutQueue = [...CUTOUTS].sort(() => Math.random() - 0.5);
-  return cutQueue.pop() as string;
+let cutQueue: number[] = [];
+let droppedFaces = new Set<string>();
+function nextCutout(): string | undefined {
+  if (!cutQueue.length) {
+    cutQueue = Array.from({ length: FACE_COUNT }, (_, i) => i + 1)
+      .filter((n) => !droppedFaces.has(faceId(n)))
+      .sort(() => Math.random() - 0.5);
+  }
+  const n = cutQueue.pop();
+  return n ? faceUrl(n) : undefined;
+}
+
+/** Faces the host dropped on the «Φάτσες» page leave the wall at once. */
+export function setDroppedFaces(hidden: ReadonlySet<string>): void {
+  droppedFaces = new Set([...hidden].filter((id) => id.startsWith("face-")));
+  cutQueue = [];
+  wall?.querySelectorAll<HTMLElement>(".cutout").forEach((el) => {
+    const n = el.querySelector("img")?.getAttribute("src")?.match(/trash\/(\d+)\.webp/)?.[1];
+    if (n && droppedFaces.has(faceId(Number(n)))) el.remove();
+  });
 }
 
 /** A cut-out person with a white sticker outline, often rising from the bottom edge. */
-function cutout(el: HTMLElement): string {
+function cutout(el: HTMLElement): string | undefined {
   el.className = `clip cutout${Math.random() < 0.3 ? " flip" : ""}`;
   const fromBottom = Math.random() < 0.45;
   el.style.setProperty("--x", `${between(-6, 84)}vw`);

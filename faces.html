@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1a0628" />
+    <title>Φάτσες · ΤΡΑΣ ΣΟΟΥ</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖼️</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:ital,wght@0,500;0,800;0,900;1,900&display=swap" rel="stylesheet" />
+  </head>
+  <body class="rezi">
+    <form id="pin-form" class="pin" hidden>
+      <h1>🖼️ Φάτσες</h1>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" />
+      <button type="submit">Μπες</button>
+      <p id="pin-error" class="error" hidden>Λάθος PIN</p>
+    </form>
+
+    <main id="panel" class="panel" hidden>
+      <header class="head">
+        <h1>🖼️ Φάτσες <small>ΤΡΑΣ ΣΟΟΥ</small></h1>
+        <a class="studio-link" href="./rezi.html">🎛️ Ρεζί</a>
+      </header>
+      <section class="moments-top">
+        <p id="count" class="count"></p>
+        <p class="hint">Πάτα μια φάτσα για να βγει από τον τοίχο του στούντιο. Ξαναπάτα για να γυρίσει.</p>
+        <div id="filters" class="filters">
+          <button type="button" data-filter="all" class="on">Όλες</button>
+          <button type="button" data-filter="kept">Μένουν</button>
+          <button type="button" data-filter="out">Βγαλμένες</button>
+        </div>
+        <p id="db-error" class="error" hidden>⚠ Η βάση δεν δέχεται αλλαγές. Δημοσίευσε τους νέους κανόνες στο Firebase.</p>
+      </section>
+      <div id="list" class="face-grid"></div>
+    </main>
+    <script type="module" src="/src/faces/main.ts"></script>
+  </body>
+</html>

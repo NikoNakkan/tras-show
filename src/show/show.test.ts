@@ -166,3 +166,12 @@ describe("cult moments and ticker", () => {
     }
   });
 });
+
+import { existsSync } from "node:fs";
+import { FACE_COUNT } from "./bank/faces";
+
+describe("cut-out faces", () => {
+  it("has a picture file for every face", () => {
+    for (let n = 1; n <= FACE_COUNT; n++) expect(existsSync(`public/trash/${n}.webp`), `face ${n}`).toBe(true);
+  });
+});

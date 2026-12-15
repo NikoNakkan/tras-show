@@ -9,7 +9,7 @@ import { createShowStore } from "../show/store";
 import type { ShowState } from "../show/types";
 import type { ShowEvent } from "../sync/types";
 import { renderScoreboard, renderTicker, renderTimer, showBanner } from "./chrome";
-import { renderCollage, startCollage } from "./collage";
+import { renderCollage, setDroppedFaces, startCollage } from "./collage";
 import { renderStage } from "./stage";
 import { renderThermo } from "./thermo";
 
@@ -86,6 +86,7 @@ function init(): void {
   store.onHidden((ids) => {
     hidden = ids;
     renderTicker(current, hidden);
+    setDroppedFaces(hidden);
   });
   store.onEvent((e) => CUES[e.kind]?.(e));
   // Browsers only allow sound after a click: one click on the studio screen.
