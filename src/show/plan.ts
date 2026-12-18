@@ -11,7 +11,7 @@ export const ROUNDS: Record<Round, { title: string; rules: string; points: strin
   duel: { title: "Μονομαχία", rules: "Ένας από κάθε ομάδα. Όποιος φωνάξει πρώτος τη σωστή απάντηση.", points: "Νικητής στις 3: +5 πόντοι" }, // older shows only
 };
 
-/** Questions per team in each round (≈15 minutes in all). */
+/** Questions per team in each round (two halves of ≈7 minutes). */
 export const SIZES = { finish: 4, choice: 4, order: 3 } as const;
 
 function shuffle<T>(items: readonly T[], rand: () => number): T[] {
@@ -32,8 +32,8 @@ const ask = (round: Round, id: string, team: TeamIndex, rand: () => number): Ste
 });
 
 /**
- * A fresh show: in every round (finish → choice → order) the teams take turns question by question
- * (team 0, team 1, team 0, team 1…), each with its own questions. Answers are shuffled.
+ * A fresh show: in every round (finish → choice → order) team 0 plays its questions, then team 1
+ * plays different ones, chasing team 0's running total. Answers are shuffled.
  * `excluded` = question keys ("finish:id", "choice:qN", "order:id") the host doesn't want (removed moments).
  */
 export function planShow(rand = Math.random, excluded: ReadonlySet<string> = new Set()): Step[] {
@@ -44,9 +44,14 @@ export function planShow(rand = Math.random, excluded: ReadonlySet<string> = new
     choice: draw(CHOICE, "choice", SIZES.choice),
     order: draw(ORDER, "order", SIZES.order),
   };
+  const turn = (round: "finish" | "choice" | "order", team: TeamIndex): Step[] => [
+    { kind: "half", team },
+    ...pools[round].slice(team * SIZES[round], (team + 1) * SIZES[round]).map((q) => ask(round, q.id, team, rand)),
+  ];
   const rounds = (["finish", "choice", "order"] as const).flatMap((round): Step[] => [
     { kind: "intro", round },
-    ...pools[round].map((q, i) => ask(round, q.id, (i % 2) as TeamIndex, rand)),
+    ...turn(round, 0),
+    ...turn(round, 1),
   ]);
   return [{ kind: "title" }, ...rounds, { kind: "final" }];
 }

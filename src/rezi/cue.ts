@@ -33,7 +33,7 @@ export function cueHtml(state: ShowState): string {
     if (step?.kind === "final") return `<p class="big">🏆 Νικητές και κομφετί στην οθόνη.</p>`;
     return `<p class="big">Τίτλοι αρχής. Πάτα ▶ για τον πρώτο γύρο.</p>`;
   }
-  const turn = step.round === "duel" ? "⚔️ Μονομαχία: όποιος φωνάξει πρώτος" : `Παίζει: <b>${esc(state.teams[state.turn]?.name ?? "")}</b>`;
+  const turn = step.round === "duel" ? "⚔️ Μονομαχία: όποιος φωνάξει πρώτος" : `Παίζει: <b>${esc(state.teams[state.turn]?.name ?? "")}</b>${state.turn === 1 ? ` · στόχος ${state.teams[0].score + 1}+` : ""}`;
   const finish = finishItem(step);
   if (finish) {
     return `<p class="turn">${turn}</p><p class="big">«${esc(finish.start)}…»</p>`;

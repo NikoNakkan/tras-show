@@ -13,8 +13,8 @@ function turnFor(state: ShowState, index: number): number {
   const step = state.steps[index];
   if (step && "team" in step && step.team !== undefined) return step.team;
   if (step?.kind === "final") return state.turn;
-  if (state.steps.some((s) => "team" in s && s.team !== undefined)) {
-    // A round or team card: the team that plays next.
+  if (state.steps.some((s) => s.kind === "half")) {
+    // A round card: the team that plays next.
     const ahead = state.steps.slice(index).find((s) => "team" in s && s.team !== undefined);
     return ahead && "team" in ahead ? (ahead.team ?? 0) : 0;
   }
@@ -56,7 +56,6 @@ export function nextLabel(state: ShowState): string {
   const following = state.steps[state.index + 1];
   if (!following) return "—";
   if (following.kind === "half") return "▶ Παίζει η επόμενη ομάδα";
-  if (following.kind === "ask" && following.team !== undefined) return `▶ Σειρά: ${state.teams[following.team]?.name ?? ""}`;
   if (following.kind === "intro") return "▶ Επόμενος γύρος";
   if (following.kind === "final") return "🏆 Τελικό σκορ";
   return "▶ Επόμενη ερώτηση";
