@@ -50,8 +50,8 @@ export interface OrderEntry {
 }
 
 /**
- * In every round team 0 plays first ("half" card + its questions), then team 1 plays its own
- * questions chasing team 0's total. `team` = whose turn a step is (absent in older shows).
+ * In every round the teams take turns question by question, each with its own questions.
+ * `team` = whose turn a step is (absent in older shows). "half" cards come from older shows.
  */
 export type Step =
   | { kind: "title" }

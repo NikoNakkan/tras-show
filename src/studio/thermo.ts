@@ -8,7 +8,7 @@ let shown: [number, number] | null = null;
 /** True once team 1 has had its first turn (and from then on, final included). */
 function secondHalf(state: ShowState | null): boolean {
   if (!state) return false;
-  const start = state.steps.findIndex((s) => s.kind === "half" && s.team === 1);
+  const start = state.steps.findIndex((s) => "team" in s && s.team === 1);
   return start >= 0 && state.index >= start;
 }
 

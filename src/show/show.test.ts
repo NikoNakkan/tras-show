@@ -27,15 +27,14 @@ describe("banks", () => {
 describe("planShow", () => {
   const steps = planShow(rng(7));
 
-  it("plays every round team 1 → team 2, with no duels", () => {
-    const shape = steps
-      .filter((s) => s.kind !== "ask")
-      .map((s) => (s.kind === "intro" ? s.round : s.kind === "half" ? `team${s.team}` : s.kind));
-    expect(shape).toEqual([
-      "title",
-      ...["finish", "choice", "order"].flatMap((r) => [r, "team0", "team1"]),
-      "final",
-    ]);
+  it("alternates the teams question by question inside every round, with no duels", () => {
+    const shape = steps.filter((s) => s.kind !== "ask").map((s) => (s.kind === "intro" ? s.round : s.kind));
+    expect(shape).toEqual(["title", "finish", "choice", "order", "final"]);
+    for (const round of ["finish", "choice", "order"] as const) {
+      expect(asks(steps).filter((s) => s.round === round).map((s) => s.team)).toEqual(
+        Array.from({ length: SIZES[round] * 2 }, (_, i) => i % 2),
+      );
+    }
     expect(asks(steps).some((s) => s.round === "duel")).toBe(false);
   });
 
@@ -46,12 +45,6 @@ describe("planShow", () => {
       const mine = asks(steps).filter((s) => s.team === team);
       expect(mine.length).toBe(SIZES.finish + SIZES.choice + SIZES.order);
       for (const round of ["finish", "choice", "order"] as const) expect(mine.filter((s) => s.round === round)).toHaveLength(SIZES[round]);
-    }
-    // Every question belongs to the team whose card came last.
-    let current = -1;
-    for (const s of steps) {
-      if (s.kind === "half") current = s.team;
-      if (s.kind === "ask") expect(s.team).toBe(current);
     }
   });
 
@@ -70,7 +63,7 @@ describe("flow", () => {
   const go = (s: ShowState) => ({ ...s, ...(next(s) ?? {}) });
 
   it("walks finish questions through ask → hint → reveal, others ask → reveal", () => {
-    let s = go(go(go(show()))); // title → round card → team card → first finish question
+    let s = go(go(show())); // title → round card → first finish question
     expect([s.steps[s.index].kind, s.stage]).toEqual(["ask", "ask"]);
     expect(nextLabel(s)).toContain("4 επιλογές");
     s = go(s);
@@ -82,18 +75,18 @@ describe("flow", () => {
     expect(go(s).stage).toBe("reveal");
   });
 
-  it("keeps the turn on the team that's playing, and goes back exactly", () => {
-    let s = go(show()); // round card: team 1 plays next
+  it("passes the turn to the other team every question, and goes back exactly", () => {
+    let s = go(show()); // round card: team 1 plays first
     expect([s.steps[s.index].kind, s.turn]).toEqual(["intro", 0]);
-    s = go(go(s));
-    expect(s.turn).toBe(0);
-    s = go(go(go(s))); // next finish question: still team 1's turn
-    expect(s.turn).toBe(0);
-    const team2 = s.steps.findIndex((x) => x.kind === "half" && x.team === 1);
-    s = go({ ...s, index: team2 - 1, stage: "reveal" });
-    expect([s.steps[s.index].kind, s.turn]).toEqual(["half", 1]);
+    expect(nextLabel(s)).toBe("▶ Σειρά: Μπλε");
+    s = go(s); // first finish question
+    expect([s.steps[s.index].kind, s.turn]).toEqual(["ask", 0]);
+    s = go(go(s)); // hint → reveal
+    expect(nextLabel(s)).toBe("▶ Σειρά: Κόκκινοι");
     s = go(s);
     expect([s.steps[s.index].kind, s.turn]).toEqual(["ask", 1]);
+    s = go(go(go(s)));
+    expect([s.steps[s.index].kind, s.turn]).toEqual(["ask", 0]);
     // Next round's card hands the turn back to team 1.
     const round2 = s.steps.findIndex((x) => x.kind === "intro" && x.round === "choice");
     s = go({ ...s, index: round2 - 1, stage: "reveal" });
@@ -107,7 +100,7 @@ describe("flow", () => {
     const s = show();
     expect(next({ ...s, index: s.steps.length - 1 })).toBeNull();
     const first = s.steps.findIndex((x) => x.kind === "ask");
-    expect(positionInRound(s.steps, first)).toEqual({ n: 1, of: SIZES.finish });
+    expect(positionInRound(s.steps, first)).toEqual({ n: 1, of: SIZES.finish * 2 });
   });
 });
 
