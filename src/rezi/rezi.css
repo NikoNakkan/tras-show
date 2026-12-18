@@ -75,3 +75,11 @@ input { min-width: 0; flex: 1; padding: 12px; border-radius: 12px; border: 1px s
 /* Soundboard. */
 .board { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .board button { padding: 14px 8px; }
+
+/* Host-only info card: show, year, who said it, actor, fun fact. */
+.info-card { margin-top: 4px; padding: 10px 12px; border-radius: 12px; color: #1a0628; background: #fff5b8; border: 2px solid #120414; box-shadow: 4px 4px 0 #e6007e; }
+.info-card p { margin: 4px 0 0; font-weight: 700; }
+.info-head { display: inline-block; padding: 1px 8px; font-weight: 900; font-style: italic; font-size: 0.8rem; color: #fff; background: #e0162b; transform: skewX(-8deg); }
+.info-show { font-weight: 900 !important; font-size: 1.1rem; }
+.info-meta { color: #a3005a; font-size: 0.9rem; }
+.info-fact { padding-top: 6px; border-top: 2px dashed #120414; line-height: 1.3; }

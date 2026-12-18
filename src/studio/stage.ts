@@ -2,7 +2,6 @@
 import { choiceItem, finishItem, options, orderItem, ROUNDS, type AskStep } from "../show/plan";
 import { pointsText } from "../show/score";
 import type { ShowState, Step } from "../show/types";
-import { infoCard } from "./info";
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const LETTERS = ["Α", "Β", "Γ", "Δ"];
@@ -121,12 +120,9 @@ function confetti(count: number): string {
 export function renderStage(root: HTMLElement, state: ShowState | null): void {
   const step = state?.steps[state.index];
   let html = titleCard();
-  const info = state && step?.kind === "ask" ? infoCard(step, state) : "";
   if (state && step?.kind === "half") html = halfCard(step, state);
   else if (state && step?.kind === "intro") html = introCard(step, state.steps);
   else if (state && step?.kind === "ask") html = askCard(step, state);
   else if (state && step?.kind === "final") html = finalCard(state);
-  // The note sits outside the card: the card animates with transforms, which would trap a fixed box.
-  root.innerHTML = `<div class="card-wrap ${step?.kind ?? "title"} stage-${state?.stage ?? "ask"}">${html}</div>${info}`;
-  document.body.classList.toggle("with-info", info !== "");
+  root.innerHTML = `<div class="card-wrap ${step?.kind ?? "title"} stage-${state?.stage ?? "ask"}">${html}</div>`;
 }

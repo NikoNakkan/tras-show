@@ -10,6 +10,7 @@ import type { ShowState } from "../show/types";
 import { serverNow } from "../sync/db";
 import type { CueKind } from "../sync/types";
 import { renderAnswers } from "./answer";
+import { infoHtml } from "./info";
 import { cueHtml, whereText } from "./cue";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel) as T;
@@ -37,6 +38,7 @@ function render(): void {
   $("#where").textContent = s ? whereText(s) : "Καμία εκπομπή ακόμα.";
   $("#cue").innerHTML = s ? cueHtml(s) : "";
   renderAnswers($("#answer"), store, s);
+  $("#info").innerHTML = infoHtml(s);
   const step = s?.steps[s.index];
   const asking = step?.kind === "ask";
   $("#points-hint").textContent = asking && s ? `Πόντοι: ${pointsText(step.round, s.steps)} · τα κουμπιά είναι για διορθώσεις` : "";
