@@ -36,7 +36,7 @@ export function cueHtml(state: ShowState): string {
   const turn = step.round === "duel" ? "⚔️ Μονομαχία: όποιος φωνάξει πρώτος" : `Παίζει: <b>${esc(state.teams[state.turn]?.name ?? "")}</b>${state.turn === 1 ? ` · στόχος ${state.teams[0].score + 1}+` : ""}`;
   const finish = finishItem(step);
   if (finish) {
-    return `<p class="turn">${turn}</p><p class="big">«${esc(finish.start)}…»</p>`;
+    return `<p class="turn">${turn}</p><p class="big">«${esc(finish.start.replace(/…$/, ""))}…»</p>`;
   }
   const choice = choiceItem(step);
   if (choice) {
