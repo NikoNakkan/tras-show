@@ -11,8 +11,8 @@ export const ROUNDS: Record<Round, { title: string; rules: string; points: strin
   duel: { title: "Μονομαχία", rules: "Ένας από κάθε ομάδα. Όποιος φωνάξει πρώτος τη σωστή απάντηση.", points: "Νικητής στις 3: +5 πόντοι" }, // older shows only
 };
 
-/** Questions per team in each round (two halves of ≈7 minutes). */
-export const SIZES = { finish: 4, choice: 4, order: 3 } as const;
+/** Questions per team in each round. */
+export const SIZES = { finish: 10, choice: 10, order: 4 } as const;
 
 function shuffle<T>(items: readonly T[], rand: () => number): T[] {
   const out = [...items];
