@@ -2,6 +2,7 @@
 import { choiceItem, finishItem, options, orderItem, ROUNDS, type AskStep } from "../show/plan";
 import { pointsText } from "../show/score";
 import type { ShowState, Step } from "../show/types";
+import { infoCard } from "./info";
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const LETTERS = ["Α", "Β", "Γ", "Δ"];
@@ -66,15 +67,14 @@ function askCard(step: AskStep, state: ShowState): string {
   const finish = finishItem(step);
   if (finish) {
     const ending = reveal
-      ? `<p class="ending">…${esc(finish.end)}</p><p class="who">${esc(finish.who)}</p>`
+      ? `<p class="ending">…${esc(finish.end)}</p>`
       : "";
     const grid = state.stage === "ask" ? "" : optionGrid(step, reveal, state.picked ?? []);
     return `${head}<blockquote class="quote">«${esc(finish.start)}»</blockquote>${ending}${grid}`;
   }
   const choice = choiceItem(step);
   if (choice) {
-    const fact = reveal ? `<p class="fact">💡 ${esc(choice.fact)}</p>` : "";
-    return `${head}<h1 class="question">${esc(choice.q)}</h1>${optionGrid(step, reveal, state.picked ?? [])}${fact}`;
+    return `${head}<h1 class="question">${esc(choice.q)}</h1>${optionGrid(step, reveal, state.picked ?? [])}`;
   }
   const order = orderItem(step);
   if (order) {
@@ -121,9 +121,12 @@ function confetti(count: number): string {
 export function renderStage(root: HTMLElement, state: ShowState | null): void {
   const step = state?.steps[state.index];
   let html = titleCard();
+  const info = state && step?.kind === "ask" ? infoCard(step, state) : "";
   if (state && step?.kind === "half") html = halfCard(step, state);
   else if (state && step?.kind === "intro") html = introCard(step, state.steps);
   else if (state && step?.kind === "ask") html = askCard(step, state);
   else if (state && step?.kind === "final") html = finalCard(state);
-  root.innerHTML = `<div class="card-wrap ${step?.kind ?? "title"} stage-${state?.stage ?? "ask"}">${html}</div>`;
+  // The note sits outside the card: the card animates with transforms, which would trap a fixed box.
+  root.innerHTML = `<div class="card-wrap ${step?.kind ?? "title"} stage-${state?.stage ?? "ask"}">${html}</div>${info}`;
+  document.body.classList.toggle("with-info", info !== "");
 }

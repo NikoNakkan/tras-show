@@ -24,6 +24,19 @@ export interface ChoiceItem {
   level: 1 | 2 | 3;
 }
 
+/** The card beside a question: where it comes from, and a fun fact for the reveal. */
+export interface Info {
+  show: string;
+  channel?: string;
+  year?: string;
+  /** Who said it: a real person, or the character in a series. */
+  who?: string;
+  /** The actor, when `who` is a character. */
+  actor?: string;
+  /** Required for finish and order items; choice items carry their own `fact`. */
+  fact?: string;
+}
+
 /** «Βάλε στη σειρά»: four entries listed oldest → newest. */
 export interface OrderItem {
   id: string;

@@ -3,6 +3,7 @@
 // remarks about someone's looks.
 import type { FinishItem } from "../types";
 import { FINISH_MEMES } from "./finish-memes";
+import { FINISH_TALENT } from "./finish-talent";
 
 const CLASSIC: readonly FinishItem[] = [
   { id: "ekriksi", start: "Δεν καταλαβαίνω την…", end: "έκρηξή σου", wrong: ["αντίδρασή σου", "συμπεριφορά σου", "στεναχώρια σου"], who: "Άσπα Τσίνα, Fame Story" },
@@ -36,5 +37,5 @@ const CLASSIC: readonly FinishItem[] = [
   { id: "resta", start: "Θείε, δεν έχω…", end: "ρέστα να σας δώσω", wrong: ["χρόνο να σας δώσω", "λεφτά να σας δώσω", "καιρό για σας"], who: "Μάρκος, Ευτυχισμένοι Μαζί" },
 ];
 
-/** Classic lines plus the meme lines Greeks actually quote. */
-export const FINISH: readonly FinishItem[] = [...CLASSIC, ...FINISH_MEMES];
+/** Classic lines, meme lines Greeks actually quote, talent-show auditions and more series. */
+export const FINISH: readonly FinishItem[] = [...CLASSIC, ...FINISH_MEMES, ...FINISH_TALENT];

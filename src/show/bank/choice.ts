@@ -1,8 +1,9 @@
 // Multiple choice; a[0] is correct. Generated from research/multiple-choice.md
 // (high-confidence questions only; sources are listed there per question).
 import type { ChoiceItem } from "../types";
+import { CHOICE_TALENT } from "./choice-talent";
 
-export const CHOICE: readonly ChoiceItem[] = [
+const BASE: readonly ChoiceItem[] = [
   { id: "q1", level: 1, q: "Σε ποιο κανάλι έπαιξε το πρώτο Big Brother της Ελλάδας το 2001;", a: ["ANT1", "MEGA", "STAR", "ALPHA"], fact: "Ξεκίνησε 10 Σεπτεμβρίου 2001 και κράτησε 113 μέρες." },
   { id: "q2", level: 1, q: "Ποιος παρουσίαζε το πρώτο Big Brother το 2001;", a: ["Ανδρέας Μικρούτσικος", "Γρηγόρης Αρναούτογλου", "Σάκης Τανιμανίδης", "Γιώργος Σατσίδης"], fact: "Ο ίδιος εμφανίστηκε χρόνια μετά ως σχολιαστής στο Big Brother του 2020." },
   { id: "q3", level: 1, q: "Ποιο παρατσούκλι έγινε οικιακό όνομα για τον νικητή του πρώτου Big Brother, Γιώργο Τριανταφυλλίδη;", a: ["«Τσάκας»", "«Μάγκας»", "«Κολλητός»", "«Ντάνος»"], fact: "Ο έπαθλος ήταν 50.000.000 δραχμές." },
@@ -44,3 +45,6 @@ export const CHOICE: readonly ChoiceItem[] = [
   { id: "q42", level: 3, q: "Ποια παρουσίαζε το «Χρυσό Κουφέτο» στο Star γύρω στο 1995;", a: ["Αννίτα Πάνια", "Σία Λιαροπούλου", "Τζούλια Παπαδημητρίου", "Κατερίνα Γιατζόγλου"], fact: "Έκανε το προξενιό με συμπαρουσιαστές την Εβίτα Ηλιοπούλου και τον Νίκο Κατέλη." },
   { id: "q43", level: 3, q: "Ποιοι παρουσίαζαν το νυχτερινό «Τα Παιδιά της Νύχτας» στο Κανάλι 5;", a: ["Κώστας Μυλωνάς και Ελεάνα Παγουρά", "Πέτρος Λεωτσάκος και Πέπη Τσεσμελή", "Γιώργος Ταμπάκης και Νίκος Κατέλης", "Θάνος Αλεξανδρής και Θανάσης Αναγνωστόπουλος"], fact: "Ήταν εκπομπή με τηλεφωνικές γραμμές και εξομολογήσεις στα μέσα των 90s." },
 ];
+
+/** The researched set plus the talent-show auditions. */
+export const CHOICE: readonly ChoiceItem[] = [...BASE, ...CHOICE_TALENT];
