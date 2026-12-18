@@ -69,12 +69,10 @@ describe("flow", () => {
   const show = (): ShowState => newShow(["Μπλε", "Κόκκινοι"], rng(3));
   const go = (s: ShowState) => ({ ...s, ...(next(s) ?? {}) });
 
-  it("walks finish questions through ask → hint → reveal, others ask → reveal", () => {
+  it("walks every question ask → reveal, with the options on screen from the start", () => {
     let s = go(go(go(show()))); // title → round card → team card → first finish question
     expect([s.steps[s.index].kind, s.stage]).toEqual(["ask", "ask"]);
-    expect(nextLabel(s)).toContain("4 επιλογές");
-    s = go(s);
-    expect(s.stage).toBe("hint");
+    expect(nextLabel(s)).toContain("Αποκάλυψη");
     s = go(s);
     expect(s.stage).toBe("reveal");
     const firstChoice = s.steps.findIndex((x) => x.kind === "ask" && x.round === "choice");

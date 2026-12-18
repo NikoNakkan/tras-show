@@ -68,7 +68,7 @@ function askCard(step: AskStep, state: ShowState): string {
     const ending = reveal
       ? `<p class="ending">…${esc(finish.end)}</p>`
       : "";
-    const grid = state.stage === "ask" ? "" : optionGrid(step, reveal, state.picked ?? []);
+    const grid = optionGrid(step, reveal, state.picked ?? []);
     return `${head}<blockquote class="quote">«${esc(finish.start)}»</blockquote>${ending}${grid}`;
   }
   const choice = choiceItem(step);

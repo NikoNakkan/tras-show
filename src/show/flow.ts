@@ -1,11 +1,12 @@
 // What the Ρεζί's ▶ and ◀ do: question stages first, then the next step.
 import type { ShowState, Stage } from "./types";
 
-/** Stages a step goes through. Only «Συμπλήρωσε τη φράση» has a hint (the 4 endings). */
+/** Stages a step goes through. Every question shows its 4 options straight away, then the answer. */
 export function stagesOf(state: ShowState, index = state.index): Stage[] {
   const step = state.steps[index];
   if (step?.kind !== "ask") return ["ask"];
-  return step.round === "finish" ? ["ask", "hint", "reveal"] : ["ask", "reveal"];
+  // Shows paused on the old "hint" stage (finish lines) can still move on to the reveal.
+  return state.stage === "hint" && index === state.index ? ["ask", "hint", "reveal"] : ["ask", "reveal"];
 }
 
 /** Whose turn a step is. Older shows (no `team` on steps) alternated within each round. */
@@ -50,7 +51,6 @@ export function back(state: ShowState): Patch | null {
 export function nextLabel(state: ShowState): string {
   const step = state.steps[state.index];
   if (step?.kind === "ask") {
-    if (state.stage === "ask" && step.round === "finish") return "💡 Δείξε τις 4 επιλογές";
     if (state.stage !== "reveal") return "👁 Αποκάλυψη";
   }
   const following = state.steps[state.index + 1];
