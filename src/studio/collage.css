@@ -52,4 +52,11 @@ body.collage-chaos .stage-hint .card-wrap.ask, body.collage-chaos .stage-reveal 
 }
 @keyframes card-jolt { 0%, 92%, 100% { rotate: 0deg; } 94% { rotate: -1.2deg; } 96% { rotate: 1deg; } 98% { rotate: -0.5deg; } }
 
+/* A team took the lead: the faces lose it for a few seconds, in front of everything. */
+body.amok .collage { z-index: 50; }
+body.amok .collage::before { opacity: 0.85; animation-duration: 0.08s, 0.6s; }
+body.amok .clip { animation: amok-jump 0.22s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -0.1); }
+body.amok .clip img { animation: amok-spin 0.5s linear infinite alternate; }
+@keyframes amok-jump { from { transform: translateY(0) scale(1); } to { transform: translateY(-9vh) scale(1.18); } }
+@keyframes amok-spin { from { rotate: -22deg; } to { rotate: 22deg; } }
 @media (prefers-reduced-motion: reduce) { .clip, .clip img, .clip.slam, .collage::before, body.collage-chaos .card-wrap.ask { animation: none; } }

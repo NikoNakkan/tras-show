@@ -92,6 +92,16 @@ export function startCollage(): void {
   window.setInterval(tick, TICK_MS);
 }
 
+/** A team took the lead: every face on the wall goes berserk for a few seconds. */
+export function celebrate(): void {
+  if (!wall || document.body.classList.contains("poster")) return;
+  document.body.classList.add("amok");
+  for (let i = 0; i < 10; i++) window.setTimeout(() => clip(true), i * 120);
+  window.clearTimeout(amokTimer);
+  amokTimer = window.setTimeout(() => document.body.classList.remove("amok"), 4500);
+}
+let amokTimer = 0;
+
 /** Full chaos while a question is up. */
 export function renderCollage(state: ShowState | null): void {
   document.body.classList.toggle("collage-chaos", state?.steps[state.index]?.kind === "ask");

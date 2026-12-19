@@ -10,7 +10,7 @@ import { createShowStore } from "../show/store";
 import type { ShowState } from "../show/types";
 import type { ShowEvent } from "../sync/types";
 import { renderScoreboard, renderTicker, renderTimer, showBanner } from "./chrome";
-import { renderCollage, setDroppedFaces, startCollage } from "./collage";
+import { celebrate, renderCollage, setDroppedFaces, startCollage } from "./collage";
 import { renderCrowd, setCrowdDropped, startCrowd } from "./crowd";
 import { renderStage } from "./stage";
 import { renderThermo } from "./thermo";
@@ -36,7 +36,18 @@ function autoSound(state: ShowState): void {
 let current: ShowState | null = null;
 let hidden = new Set<string>();
 
+/** Who leads: 0, 1 or -1 for a tie. Remembered per show, so a reload doesn't celebrate. */
+let lead: { show: string; who: number } | null = null;
+function watchLead(state: ShowState | null): void {
+  if (!state) return;
+  const [a, b] = state.teams.map((t) => t.score);
+  const who = a > b ? 0 : b > a ? 1 : -1;
+  if (lead?.show === state.id && lead.who !== -1 && who !== -1 && who !== lead.who) celebrate(); // an overtake, not the first point
+  if (lead?.show !== state.id || who !== -1) lead = { show: state.id, who };
+}
+
 function render(state: ShowState | null): void {
+  watchLead(state);
   current = state;
   const key = state ? `${state.id}:${state.index}:${state.stage}` : "none";
   if (key !== onAir) {

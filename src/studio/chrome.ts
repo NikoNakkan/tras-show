@@ -63,10 +63,10 @@ export function renderTicker(state: ShowState | null, hidden: ReadonlySet<string
   const el = $("#ticker-text");
   const own = state?.ticker?.trim();
   const value =
-    own || mixed(safeHeadlines(usedKeys(state), hidden), state?.id ?? "tras").join("   ★   ") || "ΤΡΑΣ ΣΟΟΥ: ζωντανά, απόψε";
+    own || mixed(safeHeadlines(usedKeys(state), hidden), state?.id ?? "tras").join("   •   ") || "ΤΡΑΣ ΣΟΟΥ: ζωντανά, απόψε";
   if (el.dataset.value === value) return;
   el.dataset.value = value;
-  el.textContent = `${value}   ★   ${value}`;
+  el.textContent = `${value}   •   ${value}`;
   // Same reading speed whatever the length.
   el.style.animationDuration = `${Math.max(20, value.length / 6)}s`;
 }

@@ -37,7 +37,7 @@ function introCard(step: Extract<Step, { kind: "intro" }>, steps: readonly Step[
   return `
     <div class="intro-card">
       <div class="breaking">ΕΚΤΑΚΤΟ</div>
-      <h1>${step.round === "duel" ? "⚔️ " : ""}${esc(title)}</h1>
+      <h1>${esc(title)}</h1>
       <p class="rules">${esc(r.rules)}</p>
       <p class="points${pointsText(step.round, steps).startsWith("ΔΙΠΛΟΙ") ? " double" : ""}">${esc(step.round === "duel" ? r.points : pointsText(step.round, steps))}</p>
     </div>`;
@@ -54,7 +54,7 @@ function optionGrid(step: AskStep, reveal: boolean, picked: readonly number[] = 
 }
 
 function badge(step: AskStep, state: ShowState): string {
-  if (step.round === "duel") return `<div class="chip duel">⚔️ ΜΟΝΟΜΑΧΙΑ · ένας από κάθε ομάδα!</div>`;
+  if (step.round === "duel") return `<div class="chip duel">ΜΟΝΟΜΑΧΙΑ · ένας από κάθε ομάδα!</div>`;
   const team = state.teams[state.turn];
   return `<div class="chip round">${esc(ROUNDS[step.round].title)}</div>
     <div class="chip turn t${state.turn}">Παίζει: ${esc(team?.name ?? "")}</div>`;
@@ -94,7 +94,7 @@ function finalCard(state: ShowState): string {
   return `
     <div class="final-card">
       <div class="breaking">ΤΕΛΙΚΟ ΣΚΟΡ</div>
-      <h1 class="winner">${tie ? "ΙΣΟΠΑΛΙΑ!" : `🏆 ${esc(winner.name)}`}</h1>
+      <h1 class="winner">${tie ? "ΙΣΟΠΑΛΙΑ!" : esc(winner.name)}</h1>
       <p class="final-score">${a.score} – ${b.score}</p>
       <p class="tagline">${tie ? "Χρειάζεται ερώτηση-φωτιά!" : "Καληνύχτα, Ελλάδα!"}</p>
     </div>
