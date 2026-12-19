@@ -14,10 +14,10 @@ import { infoHtml } from "./info";
 import { cueHtml, whereText } from "./cue";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel) as T;
-/** Answer time: a minute for «Βάλε στη σειρά», 30 seconds for everything else. */
+/** Answer time: 90 seconds for «Βάλε στη σειρά», 45 for everything else. */
 function timerSeconds(s: ShowState): number {
   const step = s.steps[s.index];
-  return step?.kind === "ask" && step.round === "order" ? 60 : 30;
+  return step?.kind === "ask" && step.round === "order" ? 90 : 45;
 }
 
 const SOUNDS: [CueKind, string][] = [
@@ -43,7 +43,7 @@ function render(): void {
   $("#cue").innerHTML = s ? cueHtml(s) : "";
   renderAnswers($("#answer"), store, s);
   $("#info").innerHTML = infoHtml(s);
-  $("#timer").textContent = `⏱ ${s ? timerSeconds(s) : 30}″`;
+  $("#timer").textContent = `⏱ ${s ? timerSeconds(s) : 45}″`;
   const step = s?.steps[s.index];
   const asking = step?.kind === "ask";
   $("#points-hint").textContent = asking && s ? `Πόντοι: ${pointsText(step.round, s.steps)} · τα κουμπιά είναι για διορθώσεις` : "";
