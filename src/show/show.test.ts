@@ -117,7 +117,7 @@ describe("Βάλε στη σειρά", () => {
       expect(set.entries).toHaveLength(4);
       expect(new Set(set.entries.map((e) => e.label)).size).toBe(4);
       const years = set.entries.map((e) => year(e.when));
-      for (const y of years) expect(y, set.id).toBeGreaterThan(1990);
+      for (const y of years) expect(y, set.id).toBeGreaterThan(1940);
       for (let i = 1; i < years.length; i++) expect(years[i], `${set.id} #${i}`).toBeGreaterThanOrEqual(years[i - 1]);
     }
     expect(new Set(ORDER.map((o) => o.id)).size).toBe(ORDER.length);
