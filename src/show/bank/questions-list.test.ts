@@ -5,6 +5,7 @@ import { CHOICE } from "./choice";
 import { FINISH } from "./finish";
 import { CHOICE_INFO, FINISH_INFO, ORDER_INFO } from "./info";
 import { ORDER } from "./order";
+import { FINISH_SAY } from "./say-finish";
 import type { Info } from "../types";
 
 const card = (i?: Info) =>
@@ -15,7 +16,7 @@ it.skipIf(!process.env.WRITE_LIST)("writes the question list", () => {
   out.push(`## Συμπλήρωσε τη φράση (${FINISH.length})`, "");
   FINISH.forEach((f, n) => {
     const i = FINISH_INFO[f.id];
-    out.push(`${n + 1}. «${f.start.replace(/…$/, "")}…» → **${f.end}**  `, `   Λάθος: ${f.wrong.join(" / ")}  `, `   ${card(i)}${i?.fact ? ` · 💡 ${i.fact}` : ""}`, "");
+    out.push(`${n + 1}. 📣 ${FINISH_SAY[f.id] ?? ""}  `, `   «${f.start.replace(/…$/, "")}…» → **${f.end}**  `, `   Λάθος: ${f.wrong.join(" / ")}  `, `   ${card(i)}${i?.fact ? ` · 💡 ${i.fact}` : ""}`, "");
   });
   out.push(`## Πολλαπλή επιλογή (${CHOICE.length})`, "");
   CHOICE.forEach((c, n) => {
