@@ -47,6 +47,6 @@ export function cueHtml(state: ShowState): string {
     return `<p class="turn">${turn}</p><p class="say">📣 ${esc(choiceSay(CHOICE_INFO[choice.id]))}</p><p class="big">${esc(choice.q)}</p>`;
   }
   const order = orderItem(step);
-  if (order) return `<p class="turn">${turn}</p><p class="say">📣 ${esc(orderSay(order))}</p>`;
+  if (order) return `<p class="turn">${turn}</p><p class="say">📣 ${esc(orderSay(order, step.order))}</p>`;
   return "";
 }

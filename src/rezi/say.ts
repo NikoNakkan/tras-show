@@ -28,7 +28,8 @@ export function choiceSay(info: Info | undefined): string {
   return `Η επόμενη ερώτηση αφορά: «${info.show.replace(/[«»]/g, "")}»${where ? `, που έπαιζε ${where}` : ""}. Ακούστε:`;
 }
 
-export function orderSay(item: OrderItem): string {
-  const list = item.entries.map((e) => `«${e.label}»`);
+/** Lists the entries in the order they are on screen (`shown`), never oldest-first. */
+export function orderSay(item: OrderItem, shown: readonly number[] = [3, 1, 0, 2]): string {
+  const list = shown.map((i) => `«${item.entries[i].label}»`);
   return `Βάλτε στη σειρά, από το παλαιότερο στο πιο πρόσφατο, αυτά τα τέσσερα: ${list.slice(0, 3).join(", ")} και ${list[3]}.`;
 }

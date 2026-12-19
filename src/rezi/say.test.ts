@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { choiceSay, when } from "./say";
+import { choiceSay, orderSay, when } from "./say";
 
 describe("host read-aloud lines", () => {
   it("turns years into spoken Greek", () => {
@@ -11,5 +11,10 @@ describe("host read-aloud lines", () => {
   });
   it("reads like a sentence", () => {
     expect(choiceSay({ show: "BAR", channel: "MEGA", year: "2005" })).toBe("Η επόμενη ερώτηση αφορά: «BAR», που έπαιζε στο MEGA το 2005. Ακούστε:");
+  });
+  it("never lists «Βάλε στη σειρά» oldest-first", () => {
+    const item = { id: "x", entries: [{ label: "A", when: "1" }, { label: "B", when: "2" }, { label: "C", when: "3" }, { label: "D", when: "4" }] } as const;
+    expect(orderSay({ ...item, entries: [...item.entries] })).not.toContain("«A», «B», «C»");
+    expect(orderSay({ ...item, entries: [...item.entries] }, [2, 0, 3, 1])).toContain("«C», «A», «D» και «B»");
   });
 });
