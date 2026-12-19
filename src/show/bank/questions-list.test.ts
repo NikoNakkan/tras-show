@@ -6,6 +6,7 @@ import { FINISH } from "./finish";
 import { CHOICE_INFO, FINISH_INFO, ORDER_INFO } from "./info";
 import { ORDER } from "./order";
 import { FINISH_SAY } from "./say-finish";
+import { choiceSay, orderSay } from "../../rezi/say";
 import type { Info } from "../types";
 
 const card = (i?: Info) =>
@@ -20,11 +21,11 @@ it.skipIf(!process.env.WRITE_LIST)("writes the question list", () => {
   });
   out.push(`## Πολλαπλή επιλογή (${CHOICE.length})`, "");
   CHOICE.forEach((c, n) => {
-    out.push(`${n + 1}. ${c.q} → **${c.a[0]}**  `, `   Λάθος: ${c.a.slice(1).join(" / ")}  `, `   ${card(CHOICE_INFO[c.id])} · 💡 ${c.fact}`, "");
+    out.push(`${n + 1}. 📣 ${choiceSay(CHOICE_INFO[c.id])}  `, `   ${c.q} → **${c.a[0]}**  `, `   Λάθος: ${c.a.slice(1).join(" / ")}  `, `   ${card(CHOICE_INFO[c.id])} · 💡 ${c.fact}`, "");
   });
   out.push(`## Βάλε στη σειρά (${ORDER.length})`, "");
   ORDER.forEach((o, n) => {
-    out.push(`${n + 1}. ${o.entries.map((e) => `${e.label} (${e.when})`).join(" → ")}  `, `   💡 ${ORDER_INFO[o.id]?.fact ?? ""}`, "");
+    out.push(`${n + 1}. 📣 ${orderSay(o)}  `, `   ${o.entries.map((e) => `${e.label} (${e.when})`).join(" → ")}  `, `   💡 ${ORDER_INFO[o.id]?.fact ?? ""}`, "");
   });
   writeFileSync("ΕΡΩΤΗΣΕΙΣ.md", out.join("\n"), "utf8");
 });

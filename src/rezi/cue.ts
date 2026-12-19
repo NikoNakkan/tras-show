@@ -1,7 +1,9 @@
 // The host's cue card: what's on the studio screen right now. It never shows the answer:
 // the host taps what the team said on the answer pad and the show judges it.
 import { choiceItem, finishItem, orderItem, positionInRound, ROUNDS } from "../show/plan";
+import { CHOICE_INFO } from "../show/bank/info";
 import { FINISH_SAY } from "../show/bank/say-finish";
+import { choiceSay, orderSay } from "./say";
 import type { ShowState } from "../show/types";
 import { esc } from "../studio/stage";
 
@@ -42,9 +44,9 @@ export function cueHtml(state: ShowState): string {
   }
   const choice = choiceItem(step);
   if (choice) {
-    return `<p class="turn">${turn}</p><p class="big">${esc(choice.q)}</p>`;
+    return `<p class="turn">${turn}</p><p class="say">📣 ${esc(choiceSay(CHOICE_INFO[choice.id]))}</p><p class="big">${esc(choice.q)}</p>`;
   }
   const order = orderItem(step);
-  if (order) return `<p class="turn">${turn}</p><p class="big">Από το παλαιότερο στο νεότερο</p>`;
+  if (order) return `<p class="turn">${turn}</p><p class="say">📣 ${esc(orderSay(order))}</p>`;
   return "";
 }
