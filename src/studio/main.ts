@@ -21,13 +21,10 @@ const store = createShowStore();
 let onAir = ""; // which step/stage is currently drawn
 let timerShown = 0;
 
-/** Sounds that come with moving to a new step, so the host doesn't have to. */
+/** The only automatic sound: the final score. Everything else is on the Ρεζί's soundboard. */
 function autoSound(state: ShowState): void {
   const step = state.steps[state.index];
-  if (step?.kind === "intro") {
-    whoosh();
-    window.setTimeout(fanfare, 250);
-  } else if (step?.kind === "final") {
+  if (step?.kind === "final") {
     drumroll();
     window.setTimeout(() => {
       fanfare();

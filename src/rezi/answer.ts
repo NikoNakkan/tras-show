@@ -20,7 +20,6 @@ async function submit(store: ShowStore, state: ShowState, step: AskStep, picked:
     const verdict = judge(step, picked, state.steps);
     if (verdict.points) await store.addPoints(state.turn, verdict.points);
     await store.patch({ picked, award: verdict.points, stage: "reveal", timerEnds: 0 });
-    await store.sendEvent({ kind: verdict.correct ? "ding" : verdict.points > 0 ? "applause" : "buzzer" });
   } finally {
     busy = false;
   }
