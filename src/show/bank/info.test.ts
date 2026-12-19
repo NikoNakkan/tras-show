@@ -3,6 +3,7 @@ import { CHOICE } from "./choice";
 import { FINISH } from "./finish";
 import { CHOICE_INFO, FINISH_INFO, ORDER_INFO } from "./info";
 import { ORDER } from "./order";
+import { FINISH_SAY } from "./say-finish";
 
 const ids = (items: readonly { id: string }[]) => items.map((i) => i.id);
 
@@ -32,5 +33,16 @@ describe("info cards", () => {
 
   it("a finish ending is not one of its own wrong options", () => {
     for (const f of FINISH) expect(f.wrong, f.id).not.toContain(f.end);
+  });
+});
+
+describe("read-aloud lines", () => {
+  it("every finish line has one, and it never gives the ending away", () => {
+    for (const f of FINISH) {
+      const say = FINISH_SAY[f.id];
+      expect(say, f.id).toBeTruthy();
+      expect(say.toLowerCase().includes(f.end.replace(/[!;.…']/g, "").trim().toLowerCase()), f.id).toBe(false);
+    }
+    expect(Object.keys(FINISH_SAY).length).toBe(FINISH.length);
   });
 });
