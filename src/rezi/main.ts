@@ -14,7 +14,11 @@ import { infoHtml } from "./info";
 import { cueHtml, whereText } from "./cue";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel) as T;
-const TIMER_SECONDS = 20;
+/** Answer time: a minute for «Βάλε στη σειρά», 30 seconds for everything else. */
+function timerSeconds(s: ShowState): number {
+  const step = s.steps[s.index];
+  return step?.kind === "ask" && step.round === "order" ? 60 : 30;
+}
 
 const SOUNDS: [CueKind, string][] = [
   ["applause", "👏 Χειροκρότημα"],
@@ -39,6 +43,7 @@ function render(): void {
   $("#cue").innerHTML = s ? cueHtml(s) : "";
   renderAnswers($("#answer"), store, s);
   $("#info").innerHTML = infoHtml(s);
+  $("#timer").textContent = `⏱ ${s ? timerSeconds(s) : 30}″`;
   const step = s?.steps[s.index];
   const asking = step?.kind === "ask";
   $("#points-hint").textContent = asking && s ? `Πόντοι: ${pointsText(step.round, s.steps)} · τα κουμπιά είναι για διορθώσεις` : "";
@@ -103,7 +108,7 @@ function wire(): void {
     const patch = state && back(state);
     if (patch) void store.patch(patch);
   });
-  $("#timer").addEventListener("click", () => state && void store.patch({ timerEnds: serverNow() + TIMER_SECONDS * 1000 }));
+  $("#timer").addEventListener("click", () => state && void store.patch({ timerEnds: serverNow() + timerSeconds(state) * 1000 }));
   $("#timer-stop").addEventListener("click", () => state && void store.patch({ timerEnds: 0 }));
 
   $("#banner-form").addEventListener("submit", (e) => {
