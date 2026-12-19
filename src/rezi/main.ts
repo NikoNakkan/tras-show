@@ -102,7 +102,12 @@ function wire(): void {
 
   $("#next").addEventListener("click", () => {
     const patch = state && next(state);
-    if (patch) void store.patch(patch);
+    if (!patch || !state) return;
+    // A new question starts its countdown by itself.
+    if (patch.stage === "ask" && state.steps[patch.index]?.kind === "ask") {
+      patch.timerEnds = serverNow() + timerSeconds({ ...state, index: patch.index }) * 1000;
+    }
+    void store.patch(patch);
   });
   $("#back").addEventListener("click", () => {
     const patch = state && back(state);
